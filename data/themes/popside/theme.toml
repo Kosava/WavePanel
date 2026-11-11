@@ -1,0 +1,36 @@
+[meta]
+name = "Popside"
+author = "WavePanel"
+description = "Bela plutajuća traka zaobljenih ivica, krupnije ikonice i zeleni akcenat (Addy „Popside“)"
+dark = false
+
+[panel]
+height = 48
+margin = 6
+margin_side = 24
+spacing = 4
+padding = 4
+icon_size = 24
+
+[vars]
+font_family = "Noto Sans"
+font_size = 13
+bg = "#ffffff"
+fg = "#2f343f"
+fg_dim = "#6b7280"
+accent = "#22b573"
+accent_fg = "#ffffff"
+hover = "rgba(0, 0, 0, 0.06)"
+active = "rgba(34, 181, 115, 0.16)"
+popup_bg = "#ffffff"
+popup_fg = "#2f343f"
+popup_border = "rgba(0, 0, 0, 0.08)"
+radius = 14
+border = "rgba(15, 23, 42, 0.08)"
+border_width = 1
+separator = "rgba(0, 0, 0, 0.08)"
+error = "#e5484d"
+item_radius = 10
+popup_radius = 16
+task_indicator_height = 3
+task_fg_active = "#2f343f"

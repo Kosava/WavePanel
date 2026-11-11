@@ -1,0 +1,25 @@
+[meta]
+name = "Wave Dark"
+author = "WavePanel"
+description = "Tamni, ravan panel sa plavim akcentom"
+dark = true
+
+[panel]
+height = 40
+spacing = 4
+icon_size = 22
+
+[vars]
+bg = "rgba(17, 20, 28, 0.94)"
+edge = "rgba(255, 255, 255, 0.06)"
+fg = "#e4e8f1"
+fg_dim = "#8b93a7"
+accent = "#5b8cff"
+hover = "rgba(255, 255, 255, 0.07)"
+active = "rgba(91, 140, 255, 0.22)"
+item_radius = 8
+popup_bg = "#161a24"
+popup_radius = 12
+
+[plugin.executor]
+fg = "$fg_dim"

@@ -1,0 +1,74 @@
+# Podrazumevane vrednosti za sve teme. Tema u svom theme.toml navodi samo ono što menja.
+# Boje: "#rrggbb", "#aarrggbb" ili "rgba(r, g, b, a)". "$ime" preuzima drugu promenljivu.
+
+[meta]
+name = "Tema"
+dark = true
+
+[panel]
+height = 40         # debljina panela
+margin = 0          # odmak od ivice ekrana (> 0 = plutajući panel)
+margin_side = 0     # odmak od krajeva
+spacing = 4         # razmak između plugina
+padding = 6         # razmak od krajeva panela do prvog/poslednjeg plugina
+icon_size = 22
+
+[vars]
+font_family = "Inter"
+font_size = 13              # px
+font_weight = 500           # 400 normal, 500 srednji, 700 bold
+
+bg = "#f011141c"            # pozadina panela
+fg = "#e4e8f1"
+fg_dim = "#8b93a7"
+accent = "#5b8cff"
+accent_fg = "#ffffff"       # tekst na akcentu
+error = "#ff6b6b"
+radius = 0                  # zaobljenje celog panela
+border = "#00000000"        # okvir oko celog panela
+border_width = 0
+edge = "#00000000"          # tanka linija prema radnoj površini
+
+hover = "#12ffffff"         # dugme pod mišem
+active = "#385b8cff"        # pritisnuto / otvoren popup
+item_radius = 8
+item_padding = 10           # levo i desno unutar dugmeta
+item_inset = 4              # koliko je hover pozadina uvučena od ivica panela
+
+section_bg = "#00000000"    # pozadina cele sekcije (start/center/end) — "pilule"
+section_border = "#00000000"
+section_radius = 0
+section_padding = 0
+
+# meni
+menu_layout = "classic"     # classic (kategorije levo) | grid (pločice) | list (samo spisak)
+menu_header = "bottom"      # korisnik i gašenje: top | bottom
+menu_width = 620            # classic
+menu_grid_width = 680
+menu_list_width = 440
+menu_height = 580
+menu_icon_size = 32
+input_bg = "$hover"         # polje za pretragu
+input_border = "$popup_border"
+selected = "$active"        # izabrani program / kategorija
+selected_fg = "$popup_fg"
+
+# taskbar
+task_width = 190            # najveća širina jednog taska (sužava se kad nema mesta)
+task_spacing = 2
+task_fg_active = "$fg"      # naslov aktivnog prozora (ostali su fg_dim)
+task_indicator = "$accent"  # crta na aktivnom prozoru
+task_indicator_height = 2   # 0 = bez crte
+task_minimized_opacity = 0.5
+
+separator = "#24ffffff"
+separator_width = 1
+
+popup_bg = "#161a24"
+popup_fg = "$fg"
+popup_border = "#1affffff"
+popup_radius = 12
+
+# Izgled pojedinačnog plugina: [plugin.clock], [plugin."executor#ram"]…
+# Ključevi: bg, fg, fg_dim, radius, border, padding, bold
+[plugin]

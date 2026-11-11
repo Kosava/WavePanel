@@ -1,0 +1,53 @@
+[meta]
+name = "Blocks"
+author = "WavePanel"
+description = "Ravni obojeni blokovi bez zaobljenja — svaki plugin ima svoju boju (gruvbox)"
+dark = true
+
+[panel]
+height = 34
+spacing = 0
+padding = 0
+icon_size = 20
+
+[vars]
+font_family = "JetBrains Mono"
+font_size = 12
+font_weight = 700
+bg = "#1d2021"
+fg = "#ebdbb2"
+fg_dim = "#928374"
+accent = "#fabd2f"
+accent_fg = "#1d2021"
+hover = "rgba(255, 255, 255, 0.12)"
+item_radius = 0
+item_inset = 0
+item_padding = 12
+separator_width = 0
+task_indicator_height = 3
+task_spacing = 0
+active = "#504945"
+popup_bg = "#282828"
+popup_border = "#d79921"
+popup_radius = 0
+
+[plugin.launcher]
+bg = "#3c3836"
+
+[plugin.clock]
+bg = "#d79921"
+fg = "#1d2021"
+bold = true
+
+[plugin.executor]
+bg = "#689d6a"
+fg = "#1d2021"
+bold = true
+
+[plugin."executor#ram"]
+bg = "#458588"
+fg = "#ebdbb2"
+
+[plugin."executor#load"]
+bg = "#b16286"
+fg = "#ebdbb2"

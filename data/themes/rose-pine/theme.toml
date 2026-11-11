@@ -1,0 +1,39 @@
+[meta]
+name = "Rosé Pine"
+author = "WavePanel"
+description = "Rosé Pine — duboka ljubičasta noć, prigušeni pastelni akcenti"
+dark = true
+
+[panel]
+height = 40
+margin = 8
+margin_side = 12
+spacing = 4
+padding = 4
+icon_size = 21
+
+[vars]
+font_family = "Inter"
+font_size = 13
+bg = "#191724"
+fg = "#e0def4"
+fg_dim = "#908caa"
+accent = "#c4a7e7"
+accent_fg = "#191724"
+hover = "rgba(255, 255, 255, 0.07)"
+active = "rgba(196, 167, 231, 0.2)"
+popup_bg = "#1f1d2e"
+popup_fg = "#e0def4"
+popup_border = "#26233a"
+radius = 12
+border = "#26233a"
+border_width = 1
+separator = "#26233a"
+error = "#ff8a8a"
+item_radius = 9
+popup_radius = 14
+task_indicator_height = 2
+task_fg_active = "#e0def4"
+
+[plugin.clock]
+fg = "#ebbcba"

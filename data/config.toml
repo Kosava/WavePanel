@@ -1,0 +1,123 @@
+# ─────────────────────────────────────────────────────────────
+#  WavePanel (Qt) — ~/.config/wavepanel-qt/config.toml
+#  Izmene se primenjuju same čim snimiš fajl.
+# ─────────────────────────────────────────────────────────────
+
+# Ime teme: folder u ~/.config/wavepanel-qt/themes/ ili ugrađena
+# (default, pill, blocks, clair, leve, latte, dawn, frost, popside, raven, triste, minima,
+# rose-pine, tokyo-night, dracula, repentance, unleashed). Spisak: wavepanel-qt --list-themes
+theme = "default"
+
+[panel]
+position = "bottom"     # bottom | top | left | right
+layer = "top"           # top | bottom | overlay   (samo Wayland)
+monitors = "all"        # "all" ili lista, npr. ["HDMI-A-1", "eDP-1"]
+width = "full"          # full = cela širina | auto = centriran, širok koliko sadržaj
+exclusive = true        # prozori ne idu ispod panela
+super_key = true        # Super (Windows) taster otvara meni — na labwc-u se prečica jednom
+                        # upiše u ~/.config/labwc/rc.xml (uz kopiju). Ručno: wavepanel-qt --setup-labwc
+# icon_theme = "Papirus-Dark"   # inače se uzima tema ikonica podešena za GTK
+# Ovo inače određuje tema, ali možeš da pregaziš:
+# height = 40
+# margin = 0            # > 0 = plutajući panel
+# margin_side = 0
+# spacing = 4
+# padding = 6
+# icon_size = 22
+
+# Raspored: plugini u tri sekcije. "ime#instanca" pravi više kopija istog plugina.
+[layout]
+start  = ["menu", "launcher", "separator", "taskbar"]
+center = []
+end    = ["tray", "weather", "volume", "network", "battery", "separator", "clock"]
+# Dostupno i: "showdesktop", "executor#ime" (primeri dole), "spacer", "separator"
+
+# ─── Plugini ─────────────────────────────────────────────────
+
+[plugins.menu]
+icon = "auto"               # "auto" = logo distribucije, ili ime ikonice / putanja do slike
+label = ""                  # tekst pored ikonice, npr. "Meni"
+theme = ""                  # tema menija: "" (prati panel) ili ime bilo koje teme, npr. "latte"
+layout = "auto"             # auto (tema predlaže) | classic | grid | list
+align = "button"            # button (uz dugme) | center (sredina ekrana)
+header = "auto"             # auto | top | bottom — korisnik i dugmad za gašenje
+show_user = true
+show_descriptions = true
+default_category = "auto"   # auto | all | frequent
+power = ["lock", "logout", "reboot", "poweroff"]   # može i "suspend"
+confirm = true              # odjava/restart/gašenje traže drugi klik
+# lock_command = "swaylock -f"      # ako ne navedeš, bira se prema okruženju
+# logout_command = "labwc --exit"
+# reboot_command = "systemctl reboot"
+# poweroff_command = "systemctl poweroff"
+
+[plugins.launcher]
+# .desktop ID-jevi (ono što nije instalirano se preskače) ili ručne stavke
+items = [
+    "firefox",
+    "foot",
+    "pcmanfm-qt",
+    # { icon = "utilities-terminal", command = "alacritty", tooltip = "Terminal" },
+]
+
+[plugins.taskbar]
+show_icons = true
+show_titles = true
+fixed_width = true          # svi taskovi iste širine (tint2 stil)
+only_current_output = false # true = samo prozori sa monitora ovog panela
+sort = "open"               # open | app | title
+# akcije: toggle | activate | minimize | maximize | close | menu | none
+left_click = "toggle"
+middle_click = "close"
+right_click = "menu"
+scroll = "minimize"         # minimize: točkić dole = minimizuj, gore = podigni | cycle | none
+
+[plugins.clock]
+format = "%H:%M"
+format2 = "%a %d.%m."
+tooltip_format = "%A, %d. %B %Y."
+
+[plugins.tray]
+show_passive = false        # i "pasivne" ikonice
+hide = []                   # Id-jevi ikonica koje ne želiš (vide se u ispisu: wavepanel-qt -d)
+
+[plugins.weather]
+city = "Beograd"            # ← upiši svoje mesto (ili ga promeni klikom na prognozu)
+# latitude = 44.82          # ili tačne koordinate
+# longitude = 20.46
+units = "celsius"           # celsius | fahrenheit
+interval = 15               # minuta
+days = 5
+show_temperature = true
+
+[plugins.volume]
+show_percent = false
+step = 5
+max_volume = 100
+mixer_command = "pavucontrol"
+
+[plugins.network]
+show_name = false
+show_speed = false
+editor_command = "nm-connection-editor"
+
+[plugins.keyboard]          # dodaj "keyboard" u raspored iznad; radi na X11
+layouts = []                # npr. ["us", "rs(latin)", "rs"]; prazno = sistemski rasporedi
+labels = []                 # npr. ["EN", "SR", "ЋИР"]; prazno = automatski
+
+[plugins.battery]           # na desktopu se sam sakrije
+show_percent = true
+low = 20
+critical = 8
+notify = true
+
+# Primeri executora (dodaj "executor#ram" i/ili "executor#load" u layout):
+[plugins."executor#ram"]
+command = "LC_ALL=C free -m | awk '/^Mem/ {printf \"%.1fG\", $3/1024}'"
+interval = 5
+tooltip_command = "LC_ALL=C free -h | awk '/^Mem/ {print \"RAM: \" $3 \" / \" $2}'"
+
+[plugins."executor#load"]
+command = "cut -d' ' -f1 /proc/loadavg"
+interval = 5
+tooltip_command = "echo \"Load: $(cut -d' ' -f1-3 /proc/loadavg)\""

@@ -1,0 +1,35 @@
+[meta]
+name = "Unleashed"
+author = "WavePanel"
+description = "Prašnjava ruža — mauve traka, beli tekst, uokviren aktivni prozor (Addy „Unleashed“)"
+dark = true
+
+[panel]
+height = 30
+margin = 0
+margin_side = 0
+spacing = 2
+padding = 2
+icon_size = 18
+
+[vars]
+font_family = "Liberation Sans"
+font_size = 12
+bg = "#b98aab"
+fg = "#ffffff"
+fg_dim = "#c0ffffff"
+accent = "#f6d3e8"
+accent_fg = "#5a2e4f"
+hover = "rgba(255, 255, 255, 0.14)"
+active = "transparent"
+popup_bg = "#2b2430"
+popup_fg = "#f3e9f1"
+popup_border = "rgba(255, 255, 255, 0.09)"
+radius = 0
+edge = "rgba(0, 0, 0, 0.08)"
+separator = "rgba(255, 255, 255, 0.08)"
+error = "#ff8a8a"
+item_radius = 0
+popup_radius = 8
+task_indicator_height = 0
+task_fg_active = "#ffffff"

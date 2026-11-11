@@ -1,0 +1,36 @@
+[meta]
+name = "Leve"
+author = "WavePanel"
+description = "Plutajuće mlečno staklo — providna bela kartica sa senkom"
+dark = false
+
+[panel]
+height = 40
+margin = 8
+margin_side = 12
+spacing = 4
+padding = 4
+icon_size = 21
+
+[vars]
+font_family = "Inter"
+font_size = 13
+bg = "rgba(255, 255, 255, 0.78)"
+fg = "#111827"
+fg_dim = "#5b6472"
+accent = "#7c3aed"
+accent_fg = "#ffffff"
+hover = "rgba(0, 0, 0, 0.06)"
+active = "rgba(124, 58, 237, 0.16)"
+popup_bg = "rgba(255, 255, 255, 0.95)"
+popup_fg = "#111827"
+popup_border = "rgba(0, 0, 0, 0.08)"
+radius = 14
+border = "rgba(255, 255, 255, 0.85)"
+border_width = 1
+separator = "rgba(0, 0, 0, 0.08)"
+error = "#e5484d"
+item_radius = 9
+popup_radius = 16
+task_indicator_height = 2
+task_fg_active = "#111827"

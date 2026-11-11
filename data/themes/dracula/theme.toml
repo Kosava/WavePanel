@@ -1,0 +1,38 @@
+[meta]
+name = "Dracula"
+author = "WavePanel"
+description = "Dracula — klasična tamna paleta sa ljubičastim i roze akcentima"
+dark = true
+
+[panel]
+height = 40
+margin = 0
+margin_side = 0
+spacing = 4
+padding = 4
+icon_size = 22
+
+[vars]
+font_family = "Inter"
+font_size = 13
+bg = "#21222c"
+fg = "#f8f8f2"
+fg_dim = "#a4a8c4"
+accent = "#bd93f9"
+accent_fg = "#21222c"
+hover = "rgba(255, 255, 255, 0.07)"
+active = "#44475a"
+popup_bg = "#282a36"
+popup_fg = "#f8f8f2"
+popup_border = "#44475a"
+radius = 0
+edge = "#191a21"
+separator = "#44475a"
+error = "#ff8a8a"
+item_radius = 8
+popup_radius = 14
+task_indicator_height = 2
+task_fg_active = "#f8f8f2"
+
+[plugin.clock]
+fg = "#ff79c6"

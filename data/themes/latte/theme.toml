@@ -1,0 +1,29 @@
+[meta]
+name = "Latte"
+author = "WavePanel"
+description = "Svetao plutajući panel u Catppuccin Latte bojama"
+dark = false
+
+[panel]
+height = 40
+margin = 8
+margin_side = 12
+spacing = 4
+icon_size = 21
+
+[vars]
+bg = "#eff1f5"
+radius = 12
+border = "#dce0e8"
+border_width = 1
+fg = "#4c4f69"
+fg_dim = "#6c6f85"
+accent = "#8839ef"
+hover = "rgba(0, 0, 0, 0.06)"
+active = "rgba(136, 57, 239, 0.16)"
+separator = "#ccd0da"
+popup_bg = "#eff1f5"
+popup_border = "#ccd0da"
+
+[plugin.clock]
+fg = "$accent"

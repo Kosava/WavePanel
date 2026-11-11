@@ -1,0 +1,22 @@
+[meta]
+name = "Clair"
+author = "WavePanel"
+description = "Svetao, čist panel sa plavim akcentom"
+dark = false
+
+[panel]
+height = 40
+spacing = 4
+icon_size = 22
+
+[vars]
+bg = "#ffffff"
+edge = "rgba(15, 23, 42, 0.10)"
+fg = "#1f2329"
+fg_dim = "#6b7280"
+accent = "#2f6fed"
+hover = "rgba(0, 0, 0, 0.06)"
+active = "rgba(47, 111, 237, 0.16)"
+separator = "rgba(15, 23, 42, 0.14)"
+popup_bg = "#ffffff"
+popup_border = "rgba(15, 23, 42, 0.12)"

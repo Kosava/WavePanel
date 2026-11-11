@@ -1,0 +1,37 @@
+[meta]
+name = "Pill"
+author = "WavePanel"
+description = "Plutajući panel — svaka sekcija je zaobljena 'pilula' (u duhu addy tint2 tema)"
+dark = true
+
+[panel]
+height = 38
+margin = 8
+margin_side = 10
+spacing = 2
+padding = 0
+icon_size = 20
+
+[vars]
+bg = "#00000000"
+fg = "#cdd6f4"
+fg_dim = "#7f849c"
+accent = "#cba6f7"
+accent_fg = "#1e1e2e"
+hover = "rgba(203, 166, 247, 0.16)"
+active = "rgba(203, 166, 247, 0.30)"
+item_radius = 15
+item_inset = 4
+section_bg = "rgba(30, 30, 46, 0.92)"
+section_border = "rgba(205, 214, 244, 0.08)"
+section_radius = 19
+section_padding = 6
+separator_width = 0
+task_indicator_height = 0
+task_spacing = 2
+popup_bg = "#1e1e2e"
+popup_border = "rgba(205, 214, 244, 0.10)"
+popup_radius = 18
+
+[plugin.clock]
+fg = "$accent"

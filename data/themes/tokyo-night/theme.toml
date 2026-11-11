@@ -1,0 +1,29 @@
+[meta]
+name = "Tokyo Night"
+author = "WavePanel"
+description = "Tamnoplavi panel u Tokyo Night bojama"
+dark = true
+
+[panel]
+height = 40
+spacing = 4
+icon_size = 22
+
+[vars]
+bg = "#16161e"
+edge = "#1f2335"
+fg = "#c0caf5"
+fg_dim = "#737aa2"
+accent = "#7aa2f7"
+accent_fg = "#16161e"
+hover = "rgba(255, 255, 255, 0.07)"
+active = "rgba(122, 162, 247, 0.20)"
+separator = "#3b4261"
+popup_bg = "#1a1b26"
+popup_border = "#292e42"
+
+[plugin.clock]
+fg = "$accent"
+
+[plugin.executor]
+fg = "#9ece6a"

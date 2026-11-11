@@ -1,0 +1,35 @@
+[meta]
+name = "Minima"
+author = "WavePanel"
+description = "Minimalizam: bez pozadina na taskovima, samo tanka linija ispod aktivnog"
+dark = true
+
+[panel]
+height = 40
+margin = 0
+margin_side = 0
+spacing = 4
+padding = 4
+icon_size = 22
+
+[vars]
+font_family = "Inter"
+font_size = 13
+bg = "#16181d"
+fg = "#e6e6e6"
+fg_dim = "#8a8f98"
+accent = "#f59e0b"
+accent_fg = "#1b1305"
+hover = "transparent"
+active = "transparent"
+popup_bg = "#1b1e24"
+popup_fg = "#e6e6e6"
+popup_border = "rgba(255, 255, 255, 0.09)"
+radius = 0
+edge = "#22252c"
+separator = "rgba(255, 255, 255, 0.08)"
+error = "#ff8a8a"
+item_radius = 0
+popup_radius = 6
+task_indicator_height = 2
+task_fg_active = "#e6e6e6"

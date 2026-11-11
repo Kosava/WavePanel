@@ -1,0 +1,35 @@
+[meta]
+name = "Frost"
+author = "WavePanel"
+description = "Nord Snow Storm — hladna svetlosiva sa ledeno plavim akcentom"
+dark = false
+
+[panel]
+height = 40
+margin = 0
+margin_side = 0
+spacing = 4
+padding = 4
+icon_size = 22
+
+[vars]
+font_family = "Inter"
+font_size = 13
+bg = "#eceff4"
+fg = "#2e3440"
+fg_dim = "#4c566a"
+accent = "#5e81ac"
+accent_fg = "#ffffff"
+hover = "rgba(0, 0, 0, 0.06)"
+active = "rgba(94, 129, 172, 0.16)"
+popup_bg = "#f3f5f8"
+popup_fg = "#2e3440"
+popup_border = "#d8dee9"
+radius = 0
+edge = "#d8dee9"
+separator = "#d8dee9"
+error = "#e5484d"
+item_radius = 6
+popup_radius = 14
+task_indicator_height = 2
+task_fg_active = "#2e3440"

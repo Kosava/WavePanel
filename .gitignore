@@ -1,0 +1,32 @@
+# CMake i build direktorijumi
+build/
+build-*/
+CMakeCache.txt
+CMakeFiles/
+cmake-install.cmake
+install_manifest.txt
+compile_commands.json
+
+# Qt i QML privremeni fajlovi
+*.user
+CMakeLists.txt.user*
+*.qmlc
+*.jsc
+
+# Distributivni folderi
+dist/
+build-win/
+
+# Arch Linux makepkg fajlovi
+packaging/arch/*.tar.gz
+packaging/arch/src/
+packaging/arch/pkg/
+packaging/arch/*.pkg.tar.zst
+
+# OS i editor fajlovi
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*~

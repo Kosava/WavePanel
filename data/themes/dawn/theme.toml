@@ -1,0 +1,35 @@
+[meta]
+name = "Dawn"
+author = "WavePanel"
+description = "Rosé Pine Dawn — krem papir, prigušena ruža, mirna i otmena"
+dark = false
+
+[panel]
+height = 40
+margin = 0
+margin_side = 0
+spacing = 4
+padding = 4
+icon_size = 22
+
+[vars]
+font_family = "Inter"
+font_size = 13
+bg = "#faf4ed"
+fg = "#575279"
+fg_dim = "#797593"
+accent = "#d7827e"
+accent_fg = "#ffffff"
+hover = "rgba(0, 0, 0, 0.06)"
+active = "rgba(215, 130, 126, 0.16)"
+popup_bg = "#fffaf3"
+popup_fg = "#575279"
+popup_border = "#f2e9e1"
+radius = 0
+edge = "#f2e9e1"
+separator = "#dfdad9"
+error = "#e5484d"
+item_radius = 7
+popup_radius = 14
+task_indicator_height = 2
+task_fg_active = "#575279"

@@ -1,0 +1,35 @@
+[meta]
+name = "Triste"
+author = "WavePanel"
+description = "Puna crna traka bez ukrasa — samo tekst i jedna boja akcenta"
+dark = true
+
+[panel]
+height = 40
+margin = 0
+margin_side = 0
+spacing = 4
+padding = 4
+icon_size = 22
+
+[vars]
+font_family = "Inter"
+font_size = 13
+bg = "#0a0a0b"
+fg = "#e7e7ea"
+fg_dim = "#8b8b94"
+accent = "#f43f5e"
+accent_fg = "#ffffff"
+hover = "rgba(255, 255, 255, 0.07)"
+active = "transparent"
+popup_bg = "#111113"
+popup_fg = "#e7e7ea"
+popup_border = "rgba(255, 255, 255, 0.09)"
+radius = 0
+edge = "#1c1c20"
+separator = "rgba(255, 255, 255, 0.08)"
+error = "#ff8a8a"
+item_radius = 4
+popup_radius = 8
+task_indicator_height = 2
+task_fg_active = "#e7e7ea"

@@ -1,0 +1,580 @@
+{
+ "_order": [
+  "menu",
+  "launcher",
+  "taskbar",
+  "tray",
+  "weather",
+  "volume",
+  "network",
+  "battery",
+  "keyboard",
+  "clock",
+  "showdesktop",
+  "executor",
+  "separator",
+  "spacer"
+ ],
+ "menu": {
+  "title": "Meni",
+  "description": "Programi sa pretragom, kategorijama i gašenjem",
+  "options": [
+   {
+    "key": "icon",
+    "label": "Ikonica",
+    "type": "string",
+    "default": "auto",
+    "hint": "auto = logo distribucije, ili ime ikonice / putanja do slike"
+   },
+   {
+    "key": "label",
+    "label": "Tekst pored ikonice",
+    "type": "string",
+    "default": ""
+   },
+   {
+    "key": "theme",
+    "label": "Tema menija",
+    "type": "theme",
+    "default": "",
+    "hint": "prazno = ista kao panel"
+   },
+   {
+    "key": "layout",
+    "label": "Izgled",
+    "type": "choice",
+    "default": "auto",
+    "choices": [
+     "auto",
+     "classic",
+     "grid",
+     "list"
+    ]
+   },
+   {
+    "key": "align",
+    "label": "Položaj",
+    "type": "choice",
+    "default": "button",
+    "choices": [
+     "button",
+     "center"
+    ]
+   },
+   {
+    "key": "header",
+    "label": "Korisnik i gašenje",
+    "type": "choice",
+    "default": "auto",
+    "choices": [
+     "auto",
+     "top",
+     "bottom"
+    ]
+   },
+   {
+    "key": "show_user",
+    "label": "Prikaži korisnika",
+    "type": "bool",
+    "default": true
+   },
+   {
+    "key": "show_descriptions",
+    "label": "Opisi programa",
+    "type": "bool",
+    "default": true
+   },
+   {
+    "key": "default_category",
+    "label": "Početna kategorija",
+    "type": "choice",
+    "default": "auto",
+    "choices": [
+     "auto",
+     "all",
+     "frequent"
+    ]
+   },
+   {
+    "key": "power",
+    "label": "Dugmad za gašenje",
+    "type": "list",
+    "default": [
+     "lock",
+     "logout",
+     "reboot",
+     "poweroff"
+    ],
+    "hint": "lock, logout, suspend, reboot, poweroff"
+   },
+   {
+    "key": "confirm",
+    "label": "Potvrda za odjavu/restart/gašenje",
+    "type": "bool",
+    "default": true
+   },
+   {
+    "key": "lock_command",
+    "label": "Komanda za zaključavanje",
+    "type": "string",
+    "default": "",
+    "hint": "prazno = prema okruženju"
+   },
+   {
+    "key": "logout_command",
+    "label": "Komanda za odjavu",
+    "type": "string",
+    "default": "",
+    "hint": "prazno = prema okruženju"
+   }
+  ]
+ },
+ "launcher": {
+  "title": "Quick launch",
+  "description": "Ikonice programa za brzo pokretanje",
+  "options": [
+   {
+    "key": "items",
+    "label": "Programi",
+    "type": "list",
+    "default": [
+     "firefox",
+     "foot",
+     "pcmanfm-qt"
+    ],
+    "hint": ".desktop ID po redu; lakše: desni klik na program u meniju"
+   }
+  ]
+ },
+ "taskbar": {
+  "title": "Taskbar",
+  "description": "Otvoreni prozori",
+  "options": [
+   {
+    "key": "show_icons",
+    "label": "Ikonice",
+    "type": "bool",
+    "default": true
+   },
+   {
+    "key": "show_titles",
+    "label": "Naslovi",
+    "type": "bool",
+    "default": true
+   },
+   {
+    "key": "fixed_width",
+    "label": "Svi taskovi iste širine",
+    "type": "bool",
+    "default": true
+   },
+   {
+    "key": "only_current_output",
+    "label": "Samo prozori sa ovog monitora",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "key": "sort",
+    "label": "Redosled",
+    "type": "choice",
+    "default": "open",
+    "choices": [
+     "open",
+     "app",
+     "title"
+    ]
+   },
+   {
+    "key": "left_click",
+    "label": "Levi klik",
+    "type": "choice",
+    "default": "toggle",
+    "choices": [
+     "toggle",
+     "activate",
+     "minimize",
+     "maximize",
+     "close",
+     "menu",
+     "none"
+    ]
+   },
+   {
+    "key": "middle_click",
+    "label": "Srednji klik",
+    "type": "choice",
+    "default": "close",
+    "choices": [
+     "toggle",
+     "activate",
+     "minimize",
+     "maximize",
+     "close",
+     "menu",
+     "none"
+    ]
+   },
+   {
+    "key": "right_click",
+    "label": "Desni klik",
+    "type": "choice",
+    "default": "menu",
+    "choices": [
+     "toggle",
+     "activate",
+     "minimize",
+     "maximize",
+     "close",
+     "menu",
+     "none"
+    ]
+   },
+   {
+    "key": "scroll",
+    "label": "Točkić",
+    "type": "choice",
+    "default": "minimize",
+    "choices": [
+     "minimize",
+     "cycle",
+     "none"
+    ],
+    "hint": "minimize: dole spušta prozor, gore ga podiže"
+   }
+  ]
+ },
+ "tray": {
+  "title": "Sistemska traka",
+  "description": "Ikonice programa (StatusNotifierItem)",
+  "options": [
+   {
+    "key": "show_passive",
+    "label": "Prikaži i pasivne ikonice",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "key": "hide",
+    "label": "Sakrij ikonice",
+    "type": "list",
+    "default": [],
+    "hint": "Id-jevi programa, vide se sa wavepanel-qt -d"
+   }
+  ]
+ },
+ "weather": {
+  "title": "Prognoza",
+  "description": "Open-Meteo prognoza",
+  "options": [
+   {
+    "key": "city",
+    "label": "Mesto",
+    "type": "string",
+    "default": "Beograd",
+    "hint": "može i klikom na prognozu → Promeni mesto"
+   },
+   {
+    "key": "units",
+    "label": "Jedinice",
+    "type": "choice",
+    "default": "celsius",
+    "choices": [
+     "celsius",
+     "fahrenheit"
+    ]
+   },
+   {
+    "key": "interval",
+    "label": "Osvežavanje (min)",
+    "type": "int",
+    "default": 15,
+    "min": 5,
+    "max": 240
+   },
+   {
+    "key": "days",
+    "label": "Broj dana",
+    "type": "int",
+    "default": 5,
+    "min": 1,
+    "max": 7
+   },
+   {
+    "key": "show_temperature",
+    "label": "Temperatura na panelu",
+    "type": "bool",
+    "default": true
+   }
+  ]
+ },
+ "volume": {
+  "title": "Zvuk",
+  "description": "Jačina zvuka",
+  "options": [
+   {
+    "key": "show_percent",
+    "label": "Procenat na panelu",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "key": "step",
+    "label": "Korak točkića (%)",
+    "type": "int",
+    "default": 5,
+    "min": 1,
+    "max": 25
+   },
+   {
+    "key": "max_volume",
+    "label": "Najveća jačina (%)",
+    "type": "int",
+    "default": 100,
+    "min": 100,
+    "max": 150
+   },
+   {
+    "key": "mixer_command",
+    "label": "Program za podešavanje",
+    "type": "string",
+    "default": "pavucontrol"
+   }
+  ]
+ },
+ "network": {
+  "title": "Mreža",
+  "description": "Stanje veze i Wi-Fi",
+  "options": [
+   {
+    "key": "show_name",
+    "label": "Ime mreže na panelu",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "key": "show_speed",
+    "label": "Brzina na panelu",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "key": "editor_command",
+    "label": "Program za uređivanje veza",
+    "type": "string",
+    "default": "nm-connection-editor"
+   }
+  ]
+ },
+ "battery": {
+  "title": "Baterija",
+  "description": "Na računaru bez baterije se sama sakrije",
+  "options": [
+   {
+    "key": "show_percent",
+    "label": "Procenat na panelu",
+    "type": "bool",
+    "default": true
+   },
+   {
+    "key": "low",
+    "label": "Upozorenje ispod (%)",
+    "type": "int",
+    "default": 20,
+    "min": 5,
+    "max": 50
+   },
+   {
+    "key": "critical",
+    "label": "Kritično ispod (%)",
+    "type": "int",
+    "default": 8,
+    "min": 1,
+    "max": 30
+   },
+   {
+    "key": "notify",
+    "label": "Obaveštenje kad je skoro prazna",
+    "type": "bool",
+    "default": true
+   }
+  ]
+ },
+ "keyboard": {
+  "title": "Tastatura",
+  "description": "Trenutni raspored tastature i prebacivanje (X11; na labwc-u se sam sakrije)",
+  "options": [
+   {
+    "key": "layouts",
+    "label": "Rasporedi",
+    "type": "list",
+    "default": [],
+    "hint": "npr. us, rs(latin), rs — prazno = oni koji su već podešeni u sistemu; najviše 4"
+   },
+   {
+    "key": "labels",
+    "label": "Oznake na panelu",
+    "type": "list",
+    "default": [],
+    "hint": "istim redom kao rasporedi, npr. EN, SR, ЋИР — prazno = automatski"
+   },
+   {
+    "key": "show_icon",
+    "label": "Ikonica tastature",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "key": "hide_single",
+    "label": "Sakrij kad postoji samo jedan raspored",
+    "type": "bool",
+    "default": false
+   }
+  ]
+ },
+ "clock": {
+  "title": "Sat",
+  "description": "Sat sa kalendarom",
+  "options": [
+   {
+    "key": "format",
+    "label": "Format vremena",
+    "type": "string",
+    "default": "%H:%M",
+    "hint": "strftime: %H sati, %M minuti, %S sekunde"
+   },
+   {
+    "key": "format2",
+    "label": "Format datuma",
+    "type": "string",
+    "default": "%a %d.%m.",
+    "hint": "prazno = bez datuma"
+   },
+   {
+    "key": "tooltip_format",
+    "label": "Tooltip",
+    "type": "string",
+    "default": "%A, %d. %B %Y."
+   }
+  ]
+ },
+ "showdesktop": {
+  "title": "Radna površina",
+  "description": "Spusti sve prozore",
+  "options": [
+   {
+    "key": "icon",
+    "label": "Ikonica",
+    "type": "string",
+    "default": ""
+   }
+  ]
+ },
+ "executor": {
+  "title": "Executor",
+  "description": "Izlaz komande na panelu",
+  "multi": true,
+  "options": [
+   {
+    "key": "command",
+    "label": "Komanda",
+    "type": "string",
+    "default": "echo executor"
+   },
+   {
+    "key": "interval",
+    "label": "Ponavljanje (s)",
+    "type": "int",
+    "default": 5,
+    "min": 0,
+    "max": 86400,
+    "hint": "0 = samo jednom"
+   },
+   {
+    "key": "timeout",
+    "label": "Prekini posle (s)",
+    "type": "int",
+    "default": 10,
+    "min": 1,
+    "max": 600
+   },
+   {
+    "key": "icon",
+    "label": "Ikonica",
+    "type": "string",
+    "default": ""
+   },
+   {
+    "key": "prefix",
+    "label": "Tekst ispred",
+    "type": "string",
+    "default": ""
+   },
+   {
+    "key": "markup",
+    "label": "Izlaz je markup",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "key": "max_length",
+    "label": "Najveća dužina",
+    "type": "int",
+    "default": 40,
+    "min": 5,
+    "max": 200
+   },
+   {
+    "key": "on_click",
+    "label": "Na klik",
+    "type": "string",
+    "default": ""
+   },
+   {
+    "key": "on_right_click",
+    "label": "Na desni klik",
+    "type": "string",
+    "default": ""
+   },
+   {
+    "key": "on_scroll_up",
+    "label": "Točkić gore",
+    "type": "string",
+    "default": ""
+   },
+   {
+    "key": "on_scroll_down",
+    "label": "Točkić dole",
+    "type": "string",
+    "default": ""
+   },
+   {
+    "key": "tooltip_command",
+    "label": "Komanda za tooltip",
+    "type": "string",
+    "default": ""
+   }
+  ]
+ },
+ "separator": {
+  "title": "Razdelnik",
+  "description": "Tanka linija",
+  "multi": true,
+  "options": []
+ },
+ "spacer": {
+  "title": "Razmak",
+  "description": "Prazan prostor",
+  "multi": true,
+  "options": [
+   {
+    "key": "size",
+    "label": "Širina (px)",
+    "type": "int",
+    "default": 12,
+    "min": 1,
+    "max": 400
+   }
+  ]
+ }
+}

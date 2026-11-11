@@ -1,0 +1,36 @@
+[meta]
+name = "Raven"
+author = "WavePanel"
+description = "Plutajuće dimljeno staklo — providna crna kartica, cijan akcenat"
+dark = true
+
+[panel]
+height = 40
+margin = 8
+margin_side = 12
+spacing = 4
+padding = 4
+icon_size = 21
+
+[vars]
+font_family = "Inter"
+font_size = 13
+bg = "rgba(14, 14, 18, 0.78)"
+fg = "#f4f4f5"
+fg_dim = "#a1a1aa"
+accent = "#22d3ee"
+accent_fg = "#06202a"
+hover = "rgba(255, 255, 255, 0.07)"
+active = "rgba(34, 211, 238, 0.2)"
+popup_bg = "rgba(20, 20, 26, 0.96)"
+popup_fg = "#f4f4f5"
+popup_border = "rgba(255, 255, 255, 0.09)"
+radius = 14
+border = "rgba(255, 255, 255, 0.08)"
+border_width = 1
+separator = "rgba(255, 255, 255, 0.08)"
+error = "#ff8a8a"
+item_radius = 9
+popup_radius = 16
+task_indicator_height = 2
+task_fg_active = "#f4f4f5"
