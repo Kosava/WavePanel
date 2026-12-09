@@ -2,6 +2,7 @@
 
 #include "app.h"
 #include "config.h"
+#include "i18n.h"
 #include "popupwindow.h"
 
 #include <QLoggingCategory>
@@ -23,7 +24,7 @@ static QVariantList sectionModel(const QStringList &instances, const Config &con
         const QString name = instance.section(QLatin1Char('#'), 0, 0);
         const QUrl url = app->pluginUrl(name);
         if (!url.isValid()) {
-            qCWarning(lcPanel).noquote() << "Plugin" << name << "ne postoji (još) — preskačem";
+            qCWarning(lcPanel).noquote() << Tr::tr("Plugin %1 does not exist (yet) — skipping it").arg(name);
             continue;
         }
         list << QVariantMap{{QStringLiteral("instance"), instance},
@@ -59,6 +60,36 @@ PanelWindow::PanelWindow(QQmlEngine *engine, App *app, QScreen *screen, const Co
     setFormat(fmt);
     setColor(Qt::transparent);
     setTitle(QStringLiteral("WavePanel"));
+
+    // Promena rezolucije ili rasporeda monitora: panel se pomeri i ponovo rezerviše ivicu.
+    m_screenTimer.setSingleShot(true);
+    m_screenTimer.setInterval(200);
+    connect(&m_screenTimer, &QTimer::timeout, this, &PanelWindow::screenGeometryChanged);
+    if (screen) {
+        connect(screen, &QScreen::geometryChanged, &m_screenTimer, qOverload<>(&QTimer::start));
+        connect(screen, &QScreen::virtualGeometryChanged, &m_screenTimer, qOverload<>(&QTimer::start));
+    }
+}
+
+void PanelWindow::screenGeometryChanged()
+{
+    if (!m_spec.screen || !isVisible())
+        return;
+    // X11 javlja promenu i kad se samo doda monitor pored; panel se dira samo kad se
+    // promene mere njegovog ekrana ili raspored ekrana (od njega zavisi rezervisana ivica).
+    const QRect now = m_spec.screen->geometry();
+    const QRect all = m_spec.screen->virtualGeometry();
+    if (now == m_screenGeometry && all == m_virtualGeometry)
+        return;
+    const bool resized = now.size() != m_screenGeometry.size();
+    m_screenGeometry = now;
+    m_virtualGeometry = all;
+    closePopup();       // popup je postavljen prema starim merama
+    hideTooltip();
+    platform::updatePanel(this, m_spec);
+    if (resized)
+        qCInfo(lcPanel).noquote() << tr("Screen %1 changed size (%2×%3) — panel adjusted")
+                                         .arg(screenName()).arg(now.width()).arg(now.height());
 }
 
 PanelWindow::~PanelWindow()
@@ -66,6 +97,7 @@ PanelWindow::~PanelWindow()
     // Redosled je bitan. QML sadržaj mora da nestane dok je PanelWindow još ceo: kad bi ga
     // brisao tek QQuickView (posle ovog destruktora), signali koje dugmad šalju pri brisanju
     // stigli bi objektu čiji je naš deo već uništen — to je rušilo panel pri ponovnom učitavanju.
+    disconnect(m_tooltipItemGone);
     PopupWindow *popup = m_popup, *tooltip = m_tooltip;
     m_popup = nullptr;
     m_tooltip = nullptr;
@@ -100,9 +132,14 @@ bool PanelWindow::load()
         connect(rootObject(), &QQuickItem::implicitHeightChanged, this, &PanelWindow::syncSize);
     }
     platform::setupPanel(this, m_spec);
+    if (m_spec.screen) {
+        m_screenGeometry = m_spec.screen->geometry();
+        m_virtualGeometry = m_spec.screen->virtualGeometry();
+    }
     show();
-    qCInfo(lcPanel).noquote() << "Panel na" << (screenName().isEmpty() ? QStringLiteral("?") : screenName())
-                              << QStringLiteral("(%1, %2 px)").arg(m_spec.position).arg(m_spec.thickness);
+    qCInfo(lcPanel).noquote() << tr("Panel on %1 (%2, %3 px)")
+                                     .arg(screenName().isEmpty() ? QStringLiteral("?") : screenName(), m_spec.position)
+                                     .arg(m_spec.thickness);
     return true;
 }
 
@@ -142,10 +179,14 @@ void PanelWindow::showTooltip(QQuickItem *item, const QString &text)
         }
     }
     m_tooltip->content()->setProperty("text", text);
-    // dugme može da nestane dok je tooltip otvoren (reload, zatvoren prozor…)
-    // Veza živi koliko i prozor tooltipa, pa ne može da stigne obrisanom objektu.
-    if (m_tooltip->owner() != item)
-        connect(item, &QObject::destroyed, m_tooltip, [tooltip = m_tooltip] { tooltip->hide(); });
+    // Dugme može da nestane dok je tooltip otvoren (reload, zatvoren prozor…). Pratimo samo
+    // poslednje dugme: veza za prethodno se raskida, pa se veze ne gomilaju. Veza živi koliko
+    // i prozor tooltipa, pa ne može da stigne obrisanom objektu.
+    if (m_tooltipItem != item) {
+        disconnect(m_tooltipItemGone);
+        m_tooltipItem = item;
+        m_tooltipItemGone = connect(item, &QObject::destroyed, m_tooltip, [tooltip = m_tooltip] { tooltip->hide(); });
+    }
     m_tooltip->openFor(item);
 }
 

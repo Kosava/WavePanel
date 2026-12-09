@@ -31,6 +31,8 @@ public:
                                     int limit = 500) const;
     // Pokreni i zabeleži (za "Često korišćeno").
     Q_INVOKABLE bool launch(const QString &id);
+    // Ponovo pročitaj programe (npr. posle promene jezika) i javi promenu.
+    void rescan();
 
 signals:
     void changed();

@@ -1,5 +1,7 @@
 #include "iconprovider.h"
 
+#include "i18n.h"
+
 #include <QDir>
 #include <QFileInfo>
 #include <QIcon>
@@ -46,7 +48,7 @@ void setupIconTheme(const QString &fromConfig)
     for (const QString &name : std::as_const(candidates)) {
         if (themeInstalled(name)) {
             QIcon::setThemeName(name);
-            qCInfo(lcIcons).noquote() << "Tema ikonica:" << name;
+            qCInfo(lcIcons).noquote() << Tr::tr("Icon theme: %1").arg(name);
             break;
         }
     }

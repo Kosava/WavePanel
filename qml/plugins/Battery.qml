@@ -26,7 +26,8 @@ PluginBase {
     readonly property string timeText: {
         if (bat.minutesLeft <= 0) return ""
         var h = Math.floor(bat.minutesLeft / 60), m = bat.minutesLeft % 60
-        return (h > 0 ? h + " h " : "") + m + " min " + (bat.charging ? "do pune" : "preostalo")
+        var t = h > 0 ? qsTr("%1 h %2 min").arg(h).arg(m) : qsTr("%1 min").arg(m)
+        return bat.charging ? qsTr("%1 until full").arg(t) : qsTr("%1 remaining").arg(t)
     }
     property string warned: ""      // da obaveštenje ne stiže više puta za isti nivo
     shown: bat.present
@@ -35,8 +36,8 @@ PluginBase {
         if (!opt("notify", true) || !bat.present) return
         var level = isCritical ? "critical" : isLow ? "low" : ""
         if (level !== "" && level !== warned)
-            bat.notify(isCritical ? "Baterija je skoro prazna" : "Baterija je pri kraju",
-                       bat.percent + "% — priključi punjač", isCritical)
+            bat.notify(isCritical ? qsTr("Battery almost empty") : qsTr("Battery low"),
+                       qsTr("%1% — plug in the charger").arg(bat.percent), isCritical)
         warned = level
     }
     Connections { target: root.bat; function onChanged() { root.check() } }

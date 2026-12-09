@@ -108,6 +108,8 @@ private:
         bool itemIsMenu = false, ready = false;
         int revision = 0;
     };
+    void setupWatcher();
+    void watcherOwnerChanged(const QString &newOwner);
     void addItem(const QString &service);
     void removeItem(const QString &key);
     void refresh(const QString &key);
@@ -119,6 +121,8 @@ private:
     QHash<QString, Item> m_items;
     QStringList m_order;        // samo spremne stavke, redom kojim su se javile
     QDBusServiceWatcher m_vanish;
+    QDBusServiceWatcher m_watcherOwner;     // ko drži org.kde.StatusNotifierWatcher
+    bool m_hostConnected = false;           // prijavljeni smo kod tuđeg posmatrača
     mutable QMutex m_imageLock;
 };
 

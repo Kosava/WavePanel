@@ -125,13 +125,13 @@ PluginBase {
             MenuList {
                 popup: frame.popup
                 items: [
-                    { text: frame.win.minimized ? "Vrati" : "Minimizuj",
+                    { text: frame.win.minimized ? qsTr("Restore") : qsTr("Minimize"),
                       run: function() { frame.win.minimized ? app.windows.activate(frame.win.id)
                                                             : app.windows.minimize(frame.win.id) } },
-                    { text: frame.win.maximized ? "Vrati veličinu" : "Maksimizuj",
+                    { text: frame.win.maximized ? qsTr("Unmaximize") : qsTr("Maximize"),
                       run: function() { app.windows.toggleMaximize(frame.win.id) } },
                     { separator: true },
-                    { text: "Zatvori", danger: true, run: function() { app.windows.close(frame.win.id) } }
+                    { text: qsTr("Close"), danger: true, run: function() { app.windows.close(frame.win.id) } }
                 ]
             }
         }

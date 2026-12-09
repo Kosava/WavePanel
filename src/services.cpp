@@ -28,7 +28,7 @@ Volume::Volume(QObject *parent) : QObject(parent)
     m_pactl = !QStandardPaths::findExecutable(QStringLiteral("pactl")).isEmpty();
     m_wpctl = !m_pactl && !QStandardPaths::findExecutable(QStringLiteral("wpctl")).isEmpty();
     if (!m_pactl && !m_wpctl) {
-        qCWarning(lcServices) << "Zvuk: nema ni pactl ni wpctl (instaliraj libpulse ili wireplumber)";
+        qCWarning(lcServices).noquote() << tr("Sound: neither pactl nor wpctl found (install libpulse or wireplumber)");
         return;
     }
     m_debounce.setSingleShot(true);
@@ -41,8 +41,10 @@ Volume::Volume(QObject *parent) : QObject(parent)
         m_subscribe->setProgram(QStringLiteral("pactl"));
         m_subscribe->setArguments({QStringLiteral("subscribe")});
         connect(m_subscribe, &QProcess::readyReadStandardOutput, this, [this] {
-            const QByteArray out = m_subscribe->readAllStandardOutput();
-            if (out.contains("sink") || out.contains("server"))
+            // "Event 'change' on sink #56" ili "... on server #-1"; "sink-input" (program
+            // koji pušta zvuk) ne menja jačinu izlaza, pa ga preskačemo
+            static const QRegularExpression re(QStringLiteral("on (sink|server) #"));
+            if (re.match(QString::fromUtf8(m_subscribe->readAllStandardOutput())).hasMatch())
                 m_debounce.start();
         });
         connect(m_subscribe, &QProcess::finished, this, [this] {
@@ -193,18 +195,40 @@ Network::Network(QObject *parent) : QObject(parent), m_bus(QDBusConnection::syst
     m_speedTimer.setInterval(2000);
     connect(&m_speedTimer, &QTimer::timeout, this, &Network::sampleSpeed);
 
-    m_managed = m_bus.isConnected() && m_bus.interface()
-        && m_bus.interface()->isServiceRegistered(kNm).value();
-    if (m_managed) {
-        // svaka promena na NetworkManageru (veza, Wi-Fi prekidač) → ponovo pročitaj
-        m_bus.connect(kNm, kNmPath, kProps, QStringLiteral("PropertiesChanged"), this, SLOT(onPropertiesChanged()));
-    } else {
-        auto *poll = new QTimer(this);
-        poll->setInterval(5000);
-        connect(poll, &QTimer::timeout, this, &Network::refresh);
-        poll->start();
+    // Bez NetworkManagera: na svakih 5 s pogledaj podrazumevanu rutu.
+    m_poll.setInterval(5000);
+    connect(&m_poll, &QTimer::timeout, this, &Network::refresh);
+    if (m_bus.isConnected()) {
+        // NetworkManager može da se pokrene posle panela ili da se restartuje
+        m_nmWatcher.setConnection(m_bus);
+        m_nmWatcher.addWatchedService(kNm);
+        m_nmWatcher.setWatchMode(QDBusServiceWatcher::WatchForRegistration | QDBusServiceWatcher::WatchForUnregistration);
+        connect(&m_nmWatcher, &QDBusServiceWatcher::serviceRegistered, this, [this] { setManaged(true); });
+        connect(&m_nmWatcher, &QDBusServiceWatcher::serviceUnregistered, this, [this] { setManaged(false); });
     }
+    setManaged(m_bus.isConnected() && m_bus.interface() && m_bus.interface()->isServiceRegistered(kNm).value());
+}
+
+void Network::setManaged(bool managed)
+{
+    if (managed) {
+        // svaka promena na NetworkManageru (veza, Wi-Fi prekidač) → ponovo pročitaj
+        if (!m_managed)
+            m_bus.connect(kNm, kNmPath, kProps, QStringLiteral("PropertiesChanged"), this, SLOT(onPropertiesChanged()));
+        m_poll.stop();
+    } else {
+        if (m_managed)
+            m_bus.disconnect(kNm, kNmPath, kProps, QStringLiteral("PropertiesChanged"), this, SLOT(onPropertiesChanged()));
+        if (!m_watchedAp.isEmpty())
+            m_bus.disconnect(kNm, m_watchedAp, kProps, QStringLiteral("PropertiesChanged"), this, SLOT(onPropertiesChanged()));
+        m_watchedAp.clear();
+        m_poll.start();
+    }
+    const bool changedMode = managed != m_managed;
+    m_managed = managed;
     refresh();
+    if (changedMode)
+        emit changed();     // svojstvo managed (npr. Wi-Fi prekidač u popupu)
 }
 
 void Network::onPropertiesChanged()
@@ -457,10 +481,7 @@ void Battery::refresh()
             percent = qBound(0, readLine(base + QStringLiteral("capacity")).toInt(), 100);
             const QString raw = readLine(base + QStringLiteral("status"));
             charging = raw == QLatin1String("Charging");
-            status = raw == QLatin1String("Charging") ? QStringLiteral("Puni se")
-                   : raw == QLatin1String("Discharging") ? QStringLiteral("Prazni se")
-                   : raw == QLatin1String("Full") ? QStringLiteral("Puna")
-                   : raw == QLatin1String("Not charging") ? QStringLiteral("Ne puni se") : raw;
+            status = raw;       // prevodi se u status(), da prati jezik programa
             // preostalo vreme: energija (ili naelektrisanje) podeljena trenutnom potrošnjom
             for (const auto &[now, full, rate] : {std::tuple{"energy_now", "energy_full", "power_now"},
                                                   std::tuple{"charge_now", "charge_full", "current_now"}}) {
@@ -487,6 +508,19 @@ void Battery::refresh()
     m_status = status;
     m_minutes = minutes;
     emit changed();
+}
+
+QString Battery::status() const
+{
+    if (m_status == QLatin1String("Charging"))
+        return tr("Charging");
+    if (m_status == QLatin1String("Discharging"))
+        return tr("Discharging");
+    if (m_status == QLatin1String("Full"))
+        return tr("Full");
+    if (m_status == QLatin1String("Not charging"))
+        return tr("Not charging");
+    return m_status;
 }
 
 void Battery::notify(const QString &title, const QString &body, bool urgent) const

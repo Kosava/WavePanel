@@ -3,6 +3,7 @@
 #include "app.h"
 #include "config.h"
 #include "configedit.h"
+#include "i18n.h"
 #include "iconprovider.h"
 #include "theme.h"
 
@@ -52,7 +53,7 @@ void SettingsBackend::load()
     QString error;
     const QVariantMap data = parseTomlFile(m_path, &error);
     if (!error.isEmpty())
-        emit failed(QStringLiteral("config.toml nije ispravan (%1)").arg(error));
+        emit failed(tr("config.toml is not valid (%1)").arg(error));
     else if (data != m_config) {
         m_config = data;
         emit configChanged();
@@ -125,6 +126,14 @@ static QJsonObject schema()
     return object;
 }
 
+// Tekstovi iz plugins.json su na engleskom; prevodi su u kontekstu "plugins"
+// (tools/update-translations.py ih izvlači za lupdate).
+static QString schemaText(const QJsonValue &value)
+{
+    const QByteArray text = value.toString().toUtf8();
+    return text.isEmpty() ? QString() : QCoreApplication::translate("plugins", text.constData());
+}
+
 QVariantList SettingsBackend::availablePlugins() const
 {
     QVariantList out;
@@ -134,8 +143,9 @@ QVariantList SettingsBackend::availablePlugins() const
     for (const QJsonValue &name : order) {
         const QJsonObject p = all.value(name.toString()).toObject();
         known << name.toString();
-        out << QVariantMap{{QStringLiteral("name"), name.toString()}, {QStringLiteral("title"), p.value(QStringLiteral("title")).toString()},
-                           {QStringLiteral("description"), p.value(QStringLiteral("description")).toString()},
+        out << QVariantMap{{QStringLiteral("name"), name.toString()},
+                           {QStringLiteral("title"), schemaText(p.value(QStringLiteral("title")))},
+                           {QStringLiteral("description"), schemaText(p.value(QStringLiteral("description")))},
                            {QStringLiteral("multi"), p.value(QStringLiteral("multi")).toBool()}};
     }
     // tvoji plugini iz ~/.config/wavepanel-qt/plugins
@@ -144,7 +154,7 @@ QVariantList SettingsBackend::availablePlugins() const
         const QString name = file.chopped(4).toLower();
         if (!known.contains(name))
             out << QVariantMap{{QStringLiteral("name"), name}, {QStringLiteral("title"), file.chopped(4)},
-                               {QStringLiteral("description"), QStringLiteral("Tvoj plugin")},
+                               {QStringLiteral("description"), tr("Your plugin")},
                                {QStringLiteral("multi"), true}};
     }
     return out;
@@ -152,7 +162,16 @@ QVariantList SettingsBackend::availablePlugins() const
 
 QVariantList SettingsBackend::pluginOptions(const QString &name) const
 {
-    return schema().value(name).toObject().value(QStringLiteral("options")).toArray().toVariantList();
+    QVariantList out;
+    const QJsonArray options = schema().value(name).toObject().value(QStringLiteral("options")).toArray();
+    for (const QJsonValue &option : options) {
+        QVariantMap map = option.toObject().toVariantMap();
+        for (const QString &key : QStringList{QStringLiteral("label"), QStringLiteral("hint")})
+            if (map.contains(key))
+                map[key] = schemaText(option.toObject().value(key));
+        out << map;
+    }
+    return out;
 }
 
 // ─── teme ───────────────────────────────────────────────────────────────────
@@ -224,7 +243,7 @@ bool SettingsBackend::setThemeValue(const QString &name, const QVariant &section
 {
     const QString dir = Theme::findDir(name);
     if (dir.isEmpty() || !dir.startsWith(paths::userThemesDir())) {
-        emit failed(QStringLiteral("Ugrađena tema ne može da se menja — napravi kopiju."));
+        emit failed(tr("A built-in theme cannot be changed — make a copy."));
         return false;
     }
     QString error;
@@ -270,12 +289,12 @@ QString SettingsBackend::copyTheme(const QString &source, const QString &title)
     const QString dir = paths::userThemesDir() + QLatin1Char('/') + name;
     QFile in(from + QStringLiteral("/theme.toml"));
     if (!QDir().mkpath(dir) || !in.open(QIODevice::ReadOnly)) {
-        emit failed(QStringLiteral("Ne mogu da napravim %1").arg(dir));
+        emit failed(tr("Cannot create %1").arg(dir));
         return {};
     }
     QFile outFile(dir + QStringLiteral("/theme.toml"));
     if (!outFile.open(QIODevice::WriteOnly)) {
-        emit failed(QStringLiteral("Ne mogu da upišem %1").arg(outFile.fileName()));
+        emit failed(tr("Cannot write %1").arg(outFile.fileName()));
         return {};
     }
     outFile.write(in.readAll());
@@ -296,7 +315,7 @@ bool SettingsBackend::deleteTheme(const QString &name)
     // briše se samo pravi folder teme unutar tvog foldera sa temama, nikad veza ka nečem drugom
     if (dir.isEmpty() || !dir.startsWith(base) || QFileInfo(dir).isSymLink()
         || QFileInfo(dir).canonicalFilePath() != QFileInfo(base + name).absoluteFilePath()) {
-        emit failed(QStringLiteral("Ova tema ne može da se obriše."));
+        emit failed(tr("This theme cannot be deleted."));
         return false;
     }
     const bool ok = QDir(dir).removeRecursively();
@@ -308,6 +327,16 @@ bool SettingsBackend::deleteTheme(const QString &name)
 void SettingsBackend::openPath(const QString &path) const
 {
     QDesktopServices::openUrl(QUrl::fromLocalFile(path));
+}
+
+QVariantList SettingsBackend::languages() const
+{
+    return i18n::available();
+}
+
+QString SettingsBackend::language() const
+{
+    return i18n::current();
 }
 
 bool SettingsBackend::panelRunning() const
@@ -332,6 +361,7 @@ int runSettings(int argc, char *argv[], const QString &configPath, const QString
     }
 
     SettingsBackend backend(configPath, page);
+    i18n::apply(backend.option(QVariant(), QStringLiteral("language"), QStringLiteral("en")).toString());
     if (bus.isConnected()) {
         new SettingsAdaptor(&backend);
         bus.registerObject(QString::fromLatin1(kSettingsPath), &backend);
@@ -342,9 +372,17 @@ int runSettings(int argc, char *argv[], const QString &configPath, const QString
     QQmlApplicationEngine engine;
     engine.addImageProvider(QStringLiteral("icon"), new IconProvider);
     engine.rootContext()->setContextProperty(QStringLiteral("backend"), &backend);
+    // Promena jezika (i iz samog prozora): prevod se menja odmah, bez ponovnog otvaranja.
+    QObject::connect(&backend, &SettingsBackend::configChanged, &engine, [&backend, &engine] {
+        const QString before = i18n::current();
+        if (i18n::apply(backend.option(QVariant(), QStringLiteral("language"), QStringLiteral("en")).toString()) != before) {
+            engine.retranslate();
+            emit backend.languageChanged();
+        }
+    });
     engine.load(QUrl(QStringLiteral("qrc:/qml/settings/Main.qml")));
     if (engine.rootObjects().isEmpty()) {
-        QTextStream(stderr) << "Prozor podešavanja nije mogao da se napravi.\n";
+        QTextStream(stderr) << Tr::tr("The settings window could not be created.") << "\n";
         return 1;
     }
     return gui.exec();

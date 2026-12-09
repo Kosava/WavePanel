@@ -7,7 +7,7 @@ PopupFrame {
     property date today: new Date()
     property int month: today.getMonth()
     property int year: today.getFullYear()
-    readonly property int firstDay: Qt.locale().firstDayOfWeek % 7                   // 0 = nedelja
+    readonly property int firstDay: app.firstDayOfWeek % 7      // 0 = nedelja; navika sistema, ne jezika
     readonly property int offset: (new Date(year, month, 1).getDay() - firstDay + 7) % 7
 
     function step(delta) {

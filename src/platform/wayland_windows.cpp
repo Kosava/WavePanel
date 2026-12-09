@@ -3,6 +3,7 @@
 // Koristi zasebnu vezu ka kompozitoru (ne Qt-ovu), pa ne zavisi od verzije Qt-a
 // ni od njegovih privatnih zaglavlja. Podržavaju ga labwc, sway, Hyprland, wayfire, river…
 #include "platform.h"
+#include "../i18n.h"
 #include "../windows.h"
 
 #include <QHash>
@@ -153,7 +154,7 @@ void Backend::start()
 {
     m_display = wl_display_connect(nullptr);
     if (!m_display) {
-        qCWarning(lcWindows) << "Ne mogu da se povežem na Wayland kompozitor";
+        qCWarning(lcWindows).noquote() << Tr::tr("Cannot connect to the Wayland compositor");
         return;
     }
     m_registry = wl_display_get_registry(m_display);
@@ -188,7 +189,7 @@ void Backend::disconnectAll()
 void Backend::flush()
 {
     if (m_display && wl_display_flush(m_display) < 0 && errno != EAGAIN)
-        qCWarning(lcWindows) << "Wayland veza za spisak prozora je prekinuta";
+        qCWarning(lcWindows).noquote() << Tr::tr("The Wayland connection for the window list was lost");
 }
 
 void Backend::dispatch()
@@ -196,7 +197,7 @@ void Backend::dispatch()
     if (!m_display)
         return;
     if (wl_display_dispatch(m_display) < 0) {
-        qCWarning(lcWindows) << "Kompozitor je prekinuo vezu — taskbar se prazni";
+        qCWarning(lcWindows).noquote() << Tr::tr("The compositor closed the connection — the taskbar is emptied");
         const QList<quint64> ids = m_toplevels.keys();
         disconnectAll();
         for (quint64 id : ids)

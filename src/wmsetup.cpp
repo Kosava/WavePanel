@@ -1,5 +1,7 @@
 #include "wmsetup.h"
 
+#include "i18n.h"
+
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
@@ -82,14 +84,14 @@ KeybindResult addLabwcKeybind(const QString &rcXml, const QString &command)
 
     static const QRegularExpression markRe(QRegularExpression::escape(kMark));
     if (findLive(markRe, rcXml, spans).hasMatch())
-        return {{}, QStringLiteral("Super taster je već podešen."), false};
+        return {{}, Tr::tr("The Super key is already set up."), false};
     static const QRegularExpression superRe(QStringLiteral(R"(<keybind[^>]*\bkey\s*=\s*"Super_[LR]")"));
     if (findLive(superRe, rcXml, spans).hasMatch())
-        return {{}, QStringLiteral("U rc.xml već postoji prečica za Super taster — ne diram je. "
-                                   "Ako želiš meni na njoj, stavi komandu: %1").arg(command), false};
+        return {{}, Tr::tr("rc.xml already has a binding for the Super key — leaving it alone. "
+                                   "If you want the menu on it, use the command: %1").arg(command), false};
 
     const QString bind = QStringLiteral(
-        "    <!-- WavePanel: Super taster otvara meni -->\n"
+        "    <!-- WavePanel: the Super key opens the menu -->\n"
         "    <keybind key=\"Super_L\" onRelease=\"yes\">\n"
         "      <action name=\"Execute\" command=\"%1\" />\n"
         "    </keybind>\n").arg(command.toHtmlEscaped());
@@ -110,7 +112,7 @@ KeybindResult addLabwcKeybind(const QString &rcXml, const QString &command)
             static const QRegularExpression closeRe(QStringLiteral("</keyboard\\s*>"));
             const auto close = findLive(closeRe, rcXml, spans, open.capturedEnd());
             if (!close.hasMatch())
-                return {{}, QStringLiteral("rc.xml: <keyboard> nije zatvoren — ne menjam fajl."), true};
+                return {{}, Tr::tr("rc.xml: <keyboard> is not closed — not changing the file."), true};
             // ima li unutra već neka prečica ili <default />?
             bool hasBinds = false;
             static const QRegularExpression innerRe(QStringLiteral("<(keybind|default)\\b"));
@@ -127,12 +129,12 @@ KeybindResult addLabwcKeybind(const QString &rcXml, const QString &command)
         static const QRegularExpression rootRe(QStringLiteral("</labwc_config\\s*>"));
         const auto root = findLive(rootRe, rcXml, spans);
         if (!root.hasMatch())
-            return {{}, QStringLiteral("rc.xml nema </labwc_config> — ne menjam fajl."), true};
+            return {{}, Tr::tr("rc.xml has no </labwc_config> — not changing the file."), true};
         out.insert(root.capturedStart(), QStringLiteral("  <keyboard>\n%1  </keyboard>\n").arg(withDefaults));
     }
     if (!validXml(out))
-        return {{}, QStringLiteral("rc.xml ne bi bio ispravan XML posle izmene — ne menjam fajl."), true};
-    return {out, QStringLiteral("Super taster sada otvara meni."), false};
+        return {{}, Tr::tr("rc.xml would not be valid XML after the change — not changing the file."), true};
+    return {out, Tr::tr("The Super key now opens the menu."), false};
 }
 
 bool runningUnderLabwc()
@@ -156,8 +158,8 @@ QString setupLabwcSuperKey(bool force)
         if (m.hasMatch()) {
             const int v = m.captured(1).toInt() * 10000 + m.captured(2).toInt() * 100 + m.captured(3).toInt();
             if (v < 703)
-                return QStringLiteral("labwc %1 nema onRelease prečice (treba 0.7.3 ili noviji) — Super taster "
-                                      "nije podešen. Meni možeš da vežeš za drugu prečicu: wavepanel-qt --toggle-menu")
+                return Tr::tr("labwc %1 has no onRelease bindings (0.7.3 or newer is needed) — the Super key "
+                              "was not set up. You can bind the menu to another shortcut: wavepanel-qt --toggle-menu")
                     .arg(m.captured(0));
         }
     }
@@ -168,7 +170,7 @@ QString setupLabwcSuperKey(bool force)
     const bool existed = file.exists();
     if (existed) {
         if (!file.open(QIODevice::ReadOnly))
-            return QStringLiteral("Ne mogu da pročitam %1: %2").arg(path, file.errorString());
+            return Tr::tr("Cannot read %1: %2").arg(path, file.errorString());
         text = QString::fromUtf8(file.readAll());
         file.close();
     } else {
@@ -193,7 +195,7 @@ QString setupLabwcSuperKey(bool force)
         }
         QSaveFile save(target);
         if (!save.open(QIODevice::WriteOnly) || save.write(result.text.toUtf8()) < 0 || !save.commit())
-            return QStringLiteral("Ne mogu da upišem %1: %2").arg(target, save.errorString());
+            return Tr::tr("Cannot write %1: %2").arg(target, save.errorString());
         QProcess::startDetached(QStringLiteral("labwc"), {QStringLiteral("--reconfigure")});
     }
     QDir().mkpath(QFileInfo(marker).absolutePath());
@@ -201,7 +203,7 @@ QString setupLabwcSuperKey(bool force)
     if (done.open(QIODevice::WriteOnly))
         done.write("1\n");
     return result.message + (result.text.isEmpty() ? QString()
-                                                   : QStringLiteral(" (%1; kopija: rc.xml.wavepanel.bak)").arg(path));
+                                                   : Tr::tr(" (%1; backup: rc.xml.wavepanel.bak)").arg(path));
 }
 
 }  // namespace wp

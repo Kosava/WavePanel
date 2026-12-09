@@ -11,7 +11,7 @@ ApplicationWindow {
     height: 720
     minimumWidth: 860
     minimumHeight: 540
-    title: "WavePanel — podešavanja"
+    title: qsTr("WavePanel — settings")
     color: "#12151c"
 
     // tamna paleta za sve kontrole
@@ -38,10 +38,10 @@ ApplicationWindow {
     readonly property color card: "#181c26"
     readonly property color line: "#262c3a"
     readonly property var pages: [
-        { id: "panel", title: "Panel", note: "Položaj, veličina, tema" },
-        { id: "layout", title: "Raspored", note: "Koji plugini i gde" },
-        { id: "plugins", title: "Plugini", note: "Podešavanja svakog plugina" },
-        { id: "themes", title: "Teme", note: "Izbor i editor tema" }
+        { id: "panel", title: qsTr("Panel"), note: qsTr("Position, size, theme") },
+        { id: "layout", title: qsTr("Layout"), note: qsTr("Which plugins and where") },
+        { id: "plugins", title: qsTr("Plugins"), note: qsTr("Settings for each plugin") },
+        { id: "themes", title: qsTr("Themes"), note: qsTr("Theme picker and editor") }
     ]
     property string page: "panel"
 
@@ -69,7 +69,7 @@ ApplicationWindow {
                 anchors.margins: 12
                 spacing: 4
                 Label { text: "WavePanel"; font.pixelSize: 19; font.weight: Font.DemiBold; leftPadding: 8; topPadding: 6 }
-                Label { text: "verzija " + backend.version; color: win.dim; leftPadding: 8; bottomPadding: 14; font.pixelSize: 11 }
+                Label { text: qsTr("version %1").arg(backend.version); color: win.dim; leftPadding: 8; bottomPadding: 14; font.pixelSize: 11 }
                 Repeater {
                     model: win.pages
                     Rectangle {
@@ -102,7 +102,7 @@ ApplicationWindow {
                 wrapMode: Text.Wrap
                 color: backend.panelRunning() ? win.dim : "#f0a35e"
                 font.pixelSize: 11
-                text: backend.panelRunning() ? "Izmene se primenjuju odmah." : "Panel trenutno nije pokrenut — izmene važe od sledećeg pokretanja."
+                text: backend.panelRunning() ? qsTr("Changes apply right away.") : qsTr("The panel is not running — changes apply from the next start.")
             }
         }
 

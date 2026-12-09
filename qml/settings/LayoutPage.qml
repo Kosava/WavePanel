@@ -5,9 +5,9 @@ import QtQuick.Layouts 1.15
 Item {
     id: page
     readonly property var layoutData: backend.config.layout || ({})
-    readonly property var sections: [ { id: "start", title: "Početak (levo / gore)" }, { id: "center", title: "Sredina" },
-                                      { id: "end", title: "Kraj (desno / dole)" } ]
-    readonly property var available: backend.availablePlugins()
+    readonly property var sections: [ { id: "start", title: qsTr("Start (left / top)") }, { id: "center", title: qsTr("Center") },
+                                      { id: "end", title: qsTr("End (right / bottom)") } ]
+    readonly property var available: { backend.language; return backend.availablePlugins() }
 
     function items(section) { return (layoutData[section] || []).slice() }
     function write(section, list) { backend.setOption(["layout"], section, list) }
@@ -59,9 +59,9 @@ Item {
         anchors.fill: parent
         anchors.margins: 24
         spacing: 14
-        Label { text: "Raspored"; font.pixelSize: 22; font.weight: Font.DemiBold }
+        Label { text: qsTr("Layout"); font.pixelSize: 22; font.weight: Font.DemiBold }
         Label { Layout.fillWidth: true; wrapMode: Text.Wrap; color: "#8b93a7"
-                text: "Panel ima tri sekcije. Strelice gore/dole menjaju redosled, levo/desno sele plugin u susednu sekciju." }
+                text: qsTr("The panel has three sections. The up/down arrows change the order, left/right move a plugin to the neighboring section.") }
 
         RowLayout {
             Layout.fillWidth: true
@@ -101,8 +101,8 @@ Item {
                                 anchors.rightMargin: 4
                                 anchors.verticalCenter: parent.verticalCenter
                                 Repeater {
-                                    model: [ { t: "◀", tip: "U prethodnu sekciju" }, { t: "▲", tip: "Ranije" }, { t: "▼", tip: "Kasnije" },
-                                             { t: "▶", tip: "U sledeću sekciju" }, { t: "✕", tip: "Ukloni" } ]
+                                    model: [ { t: "◀", tip: qsTr("To the previous section") }, { t: "▲", tip: qsTr("Earlier") }, { t: "▼", tip: qsTr("Later") },
+                                             { t: "▶", tip: qsTr("To the next section") }, { t: "✕", tip: qsTr("Remove") } ]
                                     ToolButton {
                                         required property var modelData
                                         required property int index
@@ -124,7 +124,7 @@ Item {
                                 }
                             }
                         }
-                        Label { anchors.centerIn: parent; visible: parent.count === 0; text: "prazno"; color: "#5d667a" }
+                        Label { anchors.centerIn: parent; visible: parent.count === 0; text: qsTr("empty"); color: "#5d667a" }
                     }
                 }
             }
@@ -140,7 +140,7 @@ Item {
                 anchors.fill: parent
                 anchors.margins: 14
                 spacing: 10
-                Label { text: "Dodaj plugin:" }
+                Label { text: qsTr("Add plugin:") }
                 Choice {
                     id: pick
                     Layout.preferredWidth: 220
@@ -149,18 +149,18 @@ Item {
                     onPicked: function(v) { value = v }
                     readonly property var info: { for (var i = 0; i < page.available.length; i++) if (page.available[i].name === value) return page.available[i]; return ({}) }
                 }
-                TextField { id: suffix; Layout.preferredWidth: 130; visible: pick.info.multi === true; placeholderText: "ime, npr. ram"
+                TextField { id: suffix; Layout.preferredWidth: 130; visible: pick.info.multi === true; placeholderText: qsTr("name, e.g. ram")
                             validator: RegularExpressionValidator { regularExpression: /[A-Za-z0-9_-]*/ } }
-                Label { text: "u" }
-                Choice { id: where; Layout.preferredWidth: 150; options: [{v: "start", t: "početak"}, {v: "center", t: "sredinu"}, {v: "end", t: "kraj"}]
+                Label { text: qsTr("to") }
+                Choice { id: where; Layout.preferredWidth: 150; options: [{v: "start", t: qsTr("the start")}, {v: "center", t: qsTr("the center")}, {v: "end", t: qsTr("the end")}]
                          value: "end"; onPicked: function(v) { value = v } }
                 Button {
-                    text: "Dodaj"
+                    text: qsTr("Add")
                     enabled: pick.info.multi === true || !page.used(pick.value)
                     onClicked: { page.add(pick.value, pick.info.multi ? suffix.text : "", where.value); suffix.text = "" }
                 }
                 Label { Layout.fillWidth: true; elide: Text.ElideRight; color: "#8b93a7"; font.pixelSize: 11
-                        text: !(pick.info.multi === true) && page.used(pick.value) ? "već je na panelu" : (pick.info.description || "") }
+                        text: !(pick.info.multi === true) && page.used(pick.value) ? qsTr("already on the panel") : (pick.info.description || "") }
             }
         }
     }

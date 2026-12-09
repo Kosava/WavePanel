@@ -24,23 +24,23 @@ PluginBase {
     property int serial: 0          // stari odgovori se odbacuju
 
     readonly property var info: forecast && forecast.current ? describe(forecast.current.weather_code, forecast.current.is_day !== 0)
-                                                     : ["weather-severe-alert|dialog-question", "Nema podataka"]
+                                                     : ["weather-severe-alert|dialog-question", qsTr("No data")]
 
     // WMO kod → [ikonica, opis]
     function describe(code, day) {
         var n = day ? "" : "-night"
-        if (code === 0) return ["weather-clear" + n, "Vedro"]
-        if (code === 1) return ["weather-few-clouds" + n, "Pretežno vedro"]
-        if (code === 2) return ["weather-few-clouds" + n + "|weather-clouds" + n, "Promenljivo oblačno"]
-        if (code === 3) return ["weather-overcast", "Oblačno"]
-        if (code === 45 || code === 48) return ["weather-fog", "Magla"]
-        if (code >= 51 && code <= 57) return ["weather-showers-scattered", "Sitna kiša"]
-        if (code >= 61 && code <= 67) return ["weather-showers", "Kiša"]
-        if (code >= 71 && code <= 77) return ["weather-snow", "Sneg"]
-        if (code >= 80 && code <= 82) return ["weather-showers", "Pljuskovi"]
-        if (code === 85 || code === 86) return ["weather-snow", "Snežni pljuskovi"]
-        if (code >= 95) return ["weather-storm", "Grmljavina"]
-        return ["weather-overcast", "Oblačno"]
+        if (code === 0) return ["weather-clear" + n, qsTr("Clear")]
+        if (code === 1) return ["weather-few-clouds" + n, qsTr("Mostly clear")]
+        if (code === 2) return ["weather-few-clouds" + n + "|weather-clouds" + n, qsTr("Partly cloudy")]
+        if (code === 3) return ["weather-overcast", qsTr("Cloudy")]
+        if (code === 45 || code === 48) return ["weather-fog", qsTr("Fog")]
+        if (code >= 51 && code <= 57) return ["weather-showers-scattered", qsTr("Drizzle")]
+        if (code >= 61 && code <= 67) return ["weather-showers", qsTr("Rain")]
+        if (code >= 71 && code <= 77) return ["weather-snow", qsTr("Snow")]
+        if (code >= 80 && code <= 82) return ["weather-showers", qsTr("Showers")]
+        if (code === 85 || code === 86) return ["weather-snow", qsTr("Snow showers")]
+        if (code >= 95) return ["weather-storm", qsTr("Thunderstorm")]
+        return ["weather-overcast", qsTr("Cloudy")]
     }
     // jednobojna varijanta ikonice (boji se u boju teksta, pa se vidi i na svetlim i na tamnim temama)
     function mono(names) {
@@ -80,17 +80,17 @@ PluginBase {
                 if (guard) guard.destroy()
                 done(result, message)
             } catch (e) {
-                console.warn("Prognoza: " + e)
+                console.warn(qsTr("Weather: %1").arg(e))
             }
         }
-        guard.triggered.connect(function() { xhr.abort(); end(null, "Servis ne odgovara") })
+        guard.triggered.connect(function() { xhr.abort(); end(null, qsTr("The service is not responding")) })
         xhr.onreadystatechange = function() {
             if (xhr.readyState !== XMLHttpRequest.DONE) return
             if (xhr.status === 200 || (xhr.status === 0 && xhr.responseText !== "")) {
                 try { end(JSON.parse(xhr.responseText), "") }
-                catch (e) { end(null, "Neočekivan odgovor servisa") }
+                catch (e) { end(null, qsTr("Unexpected response from the service")) }
             } else {
-                end(null, xhr.status === 0 ? "Nema veze sa internetom" : "Greška servisa (" + xhr.status + ")")
+                end(null, xhr.status === 0 ? qsTr("No internet connection") : qsTr("Service error (%1)").arg(xhr.status))
             }
         }
         xhr.open("GET", url)
@@ -100,7 +100,7 @@ PluginBase {
     function geocode(name, done) {
         var fixture = app.env("WAVEPANEL_GEOCODE_FIXTURE")
         var url = fixture !== "" ? (fixture.indexOf("http") === 0 ? fixture : "file://" + fixture)
-                : "https://geocoding-api.open-meteo.com/v1/search?count=8&language=sr&format=json&name="
+                : "https://geocoding-api.open-meteo.com/v1/search?count=8&format=json&language=" + app.language + "&name="
                   + encodeURIComponent(name)
         fetch(url, function(result, message) {
             var list = []
@@ -126,7 +126,7 @@ PluginBase {
         var cache = app.stateGet("geocode", {})
         if (cache[city]) { done(cache[city]); return }
         geocode(city, function(list, message) {
-            if (list.length === 0) { done(null, message || "Mesto „" + city + "“ nije nađeno"); return }
+            if (list.length === 0) { done(null, message || qsTr("Place “%1” was not found").arg(city)); return }
             var found = { name: list[0].name, lat: list[0].lat, lon: list[0].lon }
             cache[city] = found
             app.stateSet("geocode", cache)
@@ -153,7 +153,7 @@ PluginBase {
                 if (mine !== serial) return
                 loading = false
                 if (result && result.current) { forecast = result; error = "" }
-                else { error = msg || "Nema podataka"; retry.restart() }
+                else { error = msg || qsTr("No data"); retry.restart() }
             })
         })
     }
@@ -177,7 +177,7 @@ PluginBase {
         panel: root.panel
         tooltip: root.forecast ? (root.place ? root.place.name + ": " : "") + root.info[1] + ", "
                              + root.temp(root.forecast.current.temperature_2m).replace("°", root.unit)
-               : root.error !== "" ? "Prognoza: " + root.error : "Prognoza se učitava…"
+               : root.error !== "" ? qsTr("Weather: %1").arg(root.error) : qsTr("Loading the forecast…")
         active: root.panel.popupOwner === button
         onClicked: root.panel.togglePopup(popup, button, { plugin: root })
         onMiddleClicked: root.refresh()

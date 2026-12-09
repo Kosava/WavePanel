@@ -9,7 +9,7 @@ PluginBase {
     id: root
     PanelButton {
         panel: root.panel
-        tooltip: "Prikaži radnu površinu"
+        tooltip: qsTr("Show desktop")
         padding: 6
         onClicked: app.windows.toggleShowDesktop()
         Icon {

@@ -16,32 +16,32 @@
   "spacer"
  ],
  "menu": {
-  "title": "Meni",
-  "description": "Programi sa pretragom, kategorijama i gašenjem",
+  "title": "Menu",
+  "description": "Applications with search, categories and power options",
   "options": [
    {
     "key": "icon",
-    "label": "Ikonica",
+    "label": "Icon",
     "type": "string",
     "default": "auto",
-    "hint": "auto = logo distribucije, ili ime ikonice / putanja do slike"
+    "hint": "auto = distribution logo, or an icon name / image path"
    },
    {
     "key": "label",
-    "label": "Tekst pored ikonice",
+    "label": "Text next to the icon",
     "type": "string",
     "default": ""
    },
    {
     "key": "theme",
-    "label": "Tema menija",
+    "label": "Menu theme",
     "type": "theme",
     "default": "",
-    "hint": "prazno = ista kao panel"
+    "hint": "empty = same as the panel"
    },
    {
     "key": "layout",
-    "label": "Izgled",
+    "label": "Style",
     "type": "choice",
     "default": "auto",
     "choices": [
@@ -53,7 +53,7 @@
    },
    {
     "key": "align",
-    "label": "Položaj",
+    "label": "Position",
     "type": "choice",
     "default": "button",
     "choices": [
@@ -63,7 +63,7 @@
    },
    {
     "key": "header",
-    "label": "Korisnik i gašenje",
+    "label": "User and power options",
     "type": "choice",
     "default": "auto",
     "choices": [
@@ -74,19 +74,19 @@
    },
    {
     "key": "show_user",
-    "label": "Prikaži korisnika",
+    "label": "Show the user",
     "type": "bool",
     "default": true
    },
    {
     "key": "show_descriptions",
-    "label": "Opisi programa",
+    "label": "Application descriptions",
     "type": "bool",
     "default": true
    },
    {
     "key": "default_category",
-    "label": "Početna kategorija",
+    "label": "Start category",
     "type": "choice",
     "default": "auto",
     "choices": [
@@ -97,7 +97,7 @@
    },
    {
     "key": "power",
-    "label": "Dugmad za gašenje",
+    "label": "Power buttons",
     "type": "list",
     "default": [
      "lock",
@@ -109,74 +109,74 @@
    },
    {
     "key": "confirm",
-    "label": "Potvrda za odjavu/restart/gašenje",
+    "label": "Confirm logout/reboot/power off",
     "type": "bool",
     "default": true
    },
    {
     "key": "lock_command",
-    "label": "Komanda za zaključavanje",
+    "label": "Lock command",
     "type": "string",
     "default": "",
-    "hint": "prazno = prema okruženju"
+    "hint": "empty = depends on the session"
    },
    {
     "key": "logout_command",
-    "label": "Komanda za odjavu",
+    "label": "Logout command",
     "type": "string",
     "default": "",
-    "hint": "prazno = prema okruženju"
+    "hint": "empty = depends on the session"
    }
   ]
  },
  "launcher": {
   "title": "Quick launch",
-  "description": "Ikonice programa za brzo pokretanje",
+  "description": "Application icons for quick launching",
   "options": [
    {
     "key": "items",
-    "label": "Programi",
+    "label": "Applications",
     "type": "list",
     "default": [
      "firefox",
      "foot",
      "pcmanfm-qt"
     ],
-    "hint": ".desktop ID po redu; lakše: desni klik na program u meniju"
+    "hint": ".desktop IDs in order; easier: right-click an application in the menu"
    }
   ]
  },
  "taskbar": {
   "title": "Taskbar",
-  "description": "Otvoreni prozori",
+  "description": "Open windows",
   "options": [
    {
     "key": "show_icons",
-    "label": "Ikonice",
+    "label": "Icons",
     "type": "bool",
     "default": true
    },
    {
     "key": "show_titles",
-    "label": "Naslovi",
+    "label": "Titles",
     "type": "bool",
     "default": true
    },
    {
     "key": "fixed_width",
-    "label": "Svi taskovi iste širine",
+    "label": "All tasks the same width",
     "type": "bool",
     "default": true
    },
    {
     "key": "only_current_output",
-    "label": "Samo prozori sa ovog monitora",
+    "label": "Only windows on this monitor",
     "type": "bool",
     "default": false
    },
    {
     "key": "sort",
-    "label": "Redosled",
+    "label": "Order",
     "type": "choice",
     "default": "open",
     "choices": [
@@ -187,7 +187,7 @@
    },
    {
     "key": "left_click",
-    "label": "Levi klik",
+    "label": "Left click",
     "type": "choice",
     "default": "toggle",
     "choices": [
@@ -202,7 +202,7 @@
    },
    {
     "key": "middle_click",
-    "label": "Srednji klik",
+    "label": "Middle click",
     "type": "choice",
     "default": "close",
     "choices": [
@@ -217,7 +217,7 @@
    },
    {
     "key": "right_click",
-    "label": "Desni klik",
+    "label": "Right click",
     "type": "choice",
     "default": "menu",
     "choices": [
@@ -232,7 +232,7 @@
    },
    {
     "key": "scroll",
-    "label": "Točkić",
+    "label": "Scroll wheel",
     "type": "choice",
     "default": "minimize",
     "choices": [
@@ -240,43 +240,43 @@
      "cycle",
      "none"
     ],
-    "hint": "minimize: dole spušta prozor, gore ga podiže"
+    "hint": "minimize: down minimizes the window, up raises it"
    }
   ]
  },
  "tray": {
-  "title": "Sistemska traka",
-  "description": "Ikonice programa (StatusNotifierItem)",
+  "title": "System tray",
+  "description": "Application icons (StatusNotifierItem)",
   "options": [
    {
     "key": "show_passive",
-    "label": "Prikaži i pasivne ikonice",
+    "label": "Also show passive icons",
     "type": "bool",
     "default": false
    },
    {
     "key": "hide",
-    "label": "Sakrij ikonice",
+    "label": "Hide icons",
     "type": "list",
     "default": [],
-    "hint": "Id-jevi programa, vide se sa wavepanel-qt -d"
+    "hint": "Application IDs, shown by wavepanel-qt -d"
    }
   ]
  },
  "weather": {
-  "title": "Prognoza",
-  "description": "Open-Meteo prognoza",
+  "title": "Weather",
+  "description": "Open-Meteo forecast",
   "options": [
    {
     "key": "city",
-    "label": "Mesto",
+    "label": "Place",
     "type": "string",
     "default": "Beograd",
-    "hint": "može i klikom na prognozu → Promeni mesto"
+    "hint": "also by clicking the forecast → Change place"
    },
    {
     "key": "units",
-    "label": "Jedinice",
+    "label": "Units",
     "type": "choice",
     "default": "celsius",
     "choices": [
@@ -286,7 +286,7 @@
    },
    {
     "key": "interval",
-    "label": "Osvežavanje (min)",
+    "label": "Refresh (min)",
     "type": "int",
     "default": 15,
     "min": 5,
@@ -294,7 +294,7 @@
    },
    {
     "key": "days",
-    "label": "Broj dana",
+    "label": "Number of days",
     "type": "int",
     "default": 5,
     "min": 1,
@@ -302,25 +302,25 @@
    },
    {
     "key": "show_temperature",
-    "label": "Temperatura na panelu",
+    "label": "Temperature on the panel",
     "type": "bool",
     "default": true
    }
   ]
  },
  "volume": {
-  "title": "Zvuk",
-  "description": "Jačina zvuka",
+  "title": "Sound",
+  "description": "Volume",
   "options": [
    {
     "key": "show_percent",
-    "label": "Procenat na panelu",
+    "label": "Percentage on the panel",
     "type": "bool",
     "default": false
    },
    {
     "key": "step",
-    "label": "Korak točkića (%)",
+    "label": "Scroll step (%)",
     "type": "int",
     "default": 5,
     "min": 1,
@@ -328,7 +328,7 @@
    },
    {
     "key": "max_volume",
-    "label": "Najveća jačina (%)",
+    "label": "Maximum volume (%)",
     "type": "int",
     "default": 100,
     "min": 100,
@@ -336,49 +336,49 @@
    },
    {
     "key": "mixer_command",
-    "label": "Program za podešavanje",
+    "label": "Settings program",
     "type": "string",
     "default": "pavucontrol"
    }
   ]
  },
  "network": {
-  "title": "Mreža",
-  "description": "Stanje veze i Wi-Fi",
+  "title": "Network",
+  "description": "Connection status and Wi-Fi",
   "options": [
    {
     "key": "show_name",
-    "label": "Ime mreže na panelu",
+    "label": "Network name on the panel",
     "type": "bool",
     "default": false
    },
    {
     "key": "show_speed",
-    "label": "Brzina na panelu",
+    "label": "Speed on the panel",
     "type": "bool",
     "default": false
    },
    {
     "key": "editor_command",
-    "label": "Program za uređivanje veza",
+    "label": "Connection editor program",
     "type": "string",
     "default": "nm-connection-editor"
    }
   ]
  },
  "battery": {
-  "title": "Baterija",
-  "description": "Na računaru bez baterije se sama sakrije",
+  "title": "Battery",
+  "description": "Hides itself on a computer without a battery",
   "options": [
    {
     "key": "show_percent",
-    "label": "Procenat na panelu",
+    "label": "Percentage on the panel",
     "type": "bool",
     "default": true
    },
    {
     "key": "low",
-    "label": "Upozorenje ispod (%)",
+    "label": "Warning below (%)",
     "type": "int",
     "default": 20,
     "min": 5,
@@ -386,7 +386,7 @@
    },
    {
     "key": "critical",
-    "label": "Kritično ispod (%)",
+    "label": "Critical below (%)",
     "type": "int",
     "default": 8,
     "min": 1,
@@ -394,61 +394,61 @@
    },
    {
     "key": "notify",
-    "label": "Obaveštenje kad je skoro prazna",
+    "label": "Notify when almost empty",
     "type": "bool",
     "default": true
    }
   ]
  },
  "keyboard": {
-  "title": "Tastatura",
-  "description": "Trenutni raspored tastature i prebacivanje (X11; na labwc-u se sam sakrije)",
+  "title": "Keyboard",
+  "description": "Current keyboard layout and switching (X11; hides itself on labwc)",
   "options": [
    {
     "key": "layouts",
-    "label": "Rasporedi",
+    "label": "Layouts",
     "type": "list",
     "default": [],
-    "hint": "npr. us, rs(latin), rs — prazno = oni koji su već podešeni u sistemu; najviše 4"
+    "hint": "e.g. us, rs(latin), rs — empty = the ones already set up in the system; at most 4"
    },
    {
     "key": "labels",
-    "label": "Oznake na panelu",
+    "label": "Labels on the panel",
     "type": "list",
     "default": [],
-    "hint": "istim redom kao rasporedi, npr. EN, SR, ЋИР — prazno = automatski"
+    "hint": "in the same order as the layouts, e.g. EN, SR, ЋИР — empty = automatic"
    },
    {
     "key": "show_icon",
-    "label": "Ikonica tastature",
+    "label": "Keyboard icon",
     "type": "bool",
     "default": false
    },
    {
     "key": "hide_single",
-    "label": "Sakrij kad postoji samo jedan raspored",
+    "label": "Hide when there is only one layout",
     "type": "bool",
     "default": false
    }
   ]
  },
  "clock": {
-  "title": "Sat",
-  "description": "Sat sa kalendarom",
+  "title": "Clock",
+  "description": "Clock with a calendar",
   "options": [
    {
     "key": "format",
-    "label": "Format vremena",
+    "label": "Time format",
     "type": "string",
     "default": "%H:%M",
-    "hint": "strftime: %H sati, %M minuti, %S sekunde"
+    "hint": "strftime: %H hours, %M minutes, %S seconds"
    },
    {
     "key": "format2",
-    "label": "Format datuma",
+    "label": "Date format",
     "type": "string",
     "default": "%a %d.%m.",
-    "hint": "prazno = bez datuma"
+    "hint": "empty = no date"
    },
    {
     "key": "tooltip_format",
@@ -459,12 +459,12 @@
   ]
  },
  "showdesktop": {
-  "title": "Radna površina",
-  "description": "Spusti sve prozore",
+  "title": "Desktop",
+  "description": "Minimize all windows",
   "options": [
    {
     "key": "icon",
-    "label": "Ikonica",
+    "label": "Icon",
     "type": "string",
     "default": ""
    }
@@ -472,27 +472,27 @@
  },
  "executor": {
   "title": "Executor",
-  "description": "Izlaz komande na panelu",
+  "description": "Command output on the panel",
   "multi": true,
   "options": [
    {
     "key": "command",
-    "label": "Komanda",
+    "label": "Command",
     "type": "string",
     "default": "echo executor"
    },
    {
     "key": "interval",
-    "label": "Ponavljanje (s)",
+    "label": "Repeat every (s)",
     "type": "int",
     "default": 5,
     "min": 0,
     "max": 86400,
-    "hint": "0 = samo jednom"
+    "hint": "0 = only once"
    },
    {
     "key": "timeout",
-    "label": "Prekini posle (s)",
+    "label": "Stop after (s)",
     "type": "int",
     "default": 10,
     "min": 1,
@@ -500,25 +500,25 @@
    },
    {
     "key": "icon",
-    "label": "Ikonica",
+    "label": "Icon",
     "type": "string",
     "default": ""
    },
    {
     "key": "prefix",
-    "label": "Tekst ispred",
+    "label": "Prefix text",
     "type": "string",
     "default": ""
    },
    {
     "key": "markup",
-    "label": "Izlaz je markup",
+    "label": "Output is markup",
     "type": "bool",
     "default": false
    },
    {
     "key": "max_length",
-    "label": "Najveća dužina",
+    "label": "Maximum length",
     "type": "int",
     "default": 40,
     "min": 5,
@@ -526,50 +526,50 @@
    },
    {
     "key": "on_click",
-    "label": "Na klik",
+    "label": "On click",
     "type": "string",
     "default": ""
    },
    {
     "key": "on_right_click",
-    "label": "Na desni klik",
+    "label": "On right click",
     "type": "string",
     "default": ""
    },
    {
     "key": "on_scroll_up",
-    "label": "Točkić gore",
+    "label": "Scroll up",
     "type": "string",
     "default": ""
    },
    {
     "key": "on_scroll_down",
-    "label": "Točkić dole",
+    "label": "Scroll down",
     "type": "string",
     "default": ""
    },
    {
     "key": "tooltip_command",
-    "label": "Komanda za tooltip",
+    "label": "Tooltip command",
     "type": "string",
     "default": ""
    }
   ]
  },
  "separator": {
-  "title": "Razdelnik",
-  "description": "Tanka linija",
+  "title": "Separator",
+  "description": "Thin line",
   "multi": true,
   "options": []
  },
  "spacer": {
-  "title": "Razmak",
-  "description": "Prazan prostor",
+  "title": "Spacer",
+  "description": "Empty space",
   "multi": true,
   "options": [
    {
     "key": "size",
-    "label": "Širina (px)",
+    "label": "Width (px)",
     "type": "int",
     "default": 12,
     "min": 1,

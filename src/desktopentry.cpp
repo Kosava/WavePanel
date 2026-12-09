@@ -1,5 +1,7 @@
 #include "desktopentry.h"
 
+#include "i18n.h"
+
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -30,8 +32,6 @@ static DesktopEntry parse(const QString &path)
     if (!file.open(QIODevice::ReadOnly | QIODevice::Text))
         return entry;
 
-    const QString locale = QLocale().name();                     // sr_RS
-    const QString lang = locale.section(QLatin1Char('_'), 0, 0); // sr
     QHash<QString, QString> keys;
     bool inMain = false;
     QTextStream in(&file);
@@ -54,10 +54,10 @@ static DesktopEntry parse(const QString &path)
         return entry;
 
     auto localized = [&](const QString &key) {
-        for (const QString &suffix : QStringList{locale, lang, lang + QStringLiteral("@latin")}) {
+        for (const QString &suffix : i18n::desktopSuffixes()) {
             const QString v = keys.value(QStringLiteral("%1[%2]").arg(key, suffix));
             if (!v.isEmpty())
-                return v;
+                return i18n::desktopText(v);
         }
         return keys.value(key);
     };
@@ -184,7 +184,7 @@ bool runCommand(const QString &command, const QString &workDir)
     proc.setStandardErrorFile(QProcess::nullDevice());
     const bool ok = proc.startDetached();
     if (!ok)
-        qCWarning(lcApps).noquote() << "Ne mogu da pokrenem:" << command;
+        qCWarning(lcApps).noquote() << Tr::tr("Cannot start: %1").arg(command);
     return ok;
 }
 
@@ -205,12 +205,12 @@ bool launch(const DesktopEntry &entry)
             }
         }
         if (term.isEmpty()) {
-            qCWarning(lcApps).noquote() << entry.name << "traži terminal, a nijedan nije nađen ($TERMINAL)";
+            qCWarning(lcApps).noquote() << Tr::tr("%1 needs a terminal, but none was found ($TERMINAL)").arg(entry.name);
             return false;
         }
         command = term + QStringLiteral(" -e ") + command;
     }
-    qCDebug(lcApps).noquote() << "Pokrećem" << entry.id << "→" << command;
+    qCDebug(lcApps).noquote() << "Launching" << entry.id << "→" << command;
     return runCommand(command, entry.workDir);
 }
 

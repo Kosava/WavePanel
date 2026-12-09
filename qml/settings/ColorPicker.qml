@@ -86,7 +86,7 @@ Popup {
         }
         Row {
             spacing: 8
-            Label { text: "Providnost"; anchors.verticalCenter: parent.verticalCenter; width: 74; color: "#8b93a7" }
+            Label { text: qsTr("Opacity"); anchors.verticalCenter: parent.verticalCenter; width: 74; color: "#8b93a7" }
             Slider { width: 182; from: 0; to: 1; value: picker.a; onMoved: picker.a = value }
         }
         Row {
@@ -97,7 +97,7 @@ Popup {
                 text: picker.hex(picker.current)
                 onEditingFinished: picker.load(text)
             }
-            Button { text: "Primeni"; height: 32; highlighted: true
+            Button { text: qsTr("Apply"); height: 32; highlighted: true
                      onClicked: { picker.picked(picker.hex(picker.current)); picker.close() } }
         }
     }

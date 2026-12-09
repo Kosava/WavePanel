@@ -3,6 +3,7 @@
 #pragma once
 
 #include <QDBusConnection>
+#include <QDBusServiceWatcher>
 #include <QDBusVariant>
 #include <QObject>
 #include <QProcess>
@@ -100,6 +101,7 @@ private slots:
 
 private:
     void refresh();
+    void setManaged(bool managed);
     void refreshNm();
     void refreshFallback();
     void finish();
@@ -115,7 +117,8 @@ private:
     Snapshot m_next;
     int m_pending = 0, m_generation = 0;
     QString m_watchedAp;
-    QTimer m_debounce, m_speedTimer;
+    QTimer m_debounce, m_speedTimer, m_poll;
+    QDBusServiceWatcher m_nmWatcher;
     int m_measure = 0;
     double m_down = 0, m_up = 0;
     qint64 m_lastRx = -1, m_lastTx = -1, m_lastSample = 0;
@@ -129,7 +132,7 @@ class Battery : public QObject
     Q_PROPERTY(int percent READ percent NOTIFY changed)
     Q_PROPERTY(bool charging READ charging NOTIFY changed)
     Q_PROPERTY(bool plugged READ plugged NOTIFY changed)
-    Q_PROPERTY(QString status READ status NOTIFY changed)       // "Puni se", "Prazni se", "Puna"…
+    Q_PROPERTY(QString status READ status NOTIFY changed)       // "Charging", "Discharging", "Full"… na jeziku programa
     Q_PROPERTY(int minutesLeft READ minutesLeft NOTIFY changed) // do pune/prazne; -1 ako se ne zna
 
 public:
@@ -139,7 +142,7 @@ public:
     int percent() const { return m_percent; }
     bool charging() const { return m_charging; }
     bool plugged() const { return m_plugged; }
-    QString status() const { return m_status; }
+    QString status() const;
     int minutesLeft() const { return m_minutes; }
 
     Q_INVOKABLE void notify(const QString &title, const QString &body, bool urgent) const;

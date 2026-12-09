@@ -1,5 +1,7 @@
 #include "config.h"
 
+#include "i18n.h"
+
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -81,7 +83,7 @@ QVariantMap parseToml(const QByteArray &text, QString *error)
         return toVariant(table).toMap();
     } catch (const toml::parse_error &e) {
         if (error)
-            *error = QStringLiteral("red %1: %2")
+            *error = Tr::tr("line %1: %2")
                          .arg(e.source().begin.line)
                          .arg(QString::fromUtf8(e.description().data(), qsizetype(e.description().size())));
         return {};
@@ -132,7 +134,7 @@ static QString choice(const QVariantMap &map, const QString &key, const QStringL
     const QVariant v = map.value(key);
     if (v.typeId() == QMetaType::QString && allowed.contains(v.toString()))
         return v.toString();
-    *warnings << QStringLiteral("panel.%1: nepoznata vrednost — koristim \"%2\" (dozvoljeno: %3)")
+    *warnings << Tr::tr("panel.%1: unknown value — using \"%2\" (allowed: %3)")
                      .arg(key, fallback, allowed.join(QStringLiteral(" | ")));
     return fallback;
 }
@@ -143,11 +145,11 @@ static QStringList stringList(const QVariant &v, const QString &name, const QStr
     if (!v.isValid())
         return fallback;
     if (v.typeId() == QMetaType::QString) {
-        *warnings << QStringLiteral("%1 treba da bude lista, npr. [\"%2\"]").arg(name, v.toString());
+        *warnings << Tr::tr("%1 should be a list, e.g. [\"%2\"]").arg(name, v.toString());
         return {v.toString()};
     }
     if (v.typeId() != QMetaType::QVariantList) {
-        *warnings << QStringLiteral("%1 treba da bude lista — koristim podrazumevano").arg(name);
+        *warnings << Tr::tr("%1 should be a list — using the default").arg(name);
         return fallback;
     }
     QStringList out;
@@ -155,7 +157,7 @@ static QStringList stringList(const QVariant &v, const QString &name, const QStr
         if (item.typeId() == QMetaType::QString && !item.toString().isEmpty())
             out << item.toString();
         else
-            *warnings << QStringLiteral("%1: stavka koja nije tekst je preskočena").arg(name);
+            *warnings << Tr::tr("%1: an item that is not text was skipped").arg(name);
     }
     return out;
 }
@@ -177,14 +179,22 @@ bool Config::load(const QString &path, Config *out, QString *error)
     if (theme.typeId() == QMetaType::QString && !theme.toString().isEmpty())
         cfg.theme = theme.toString();
     else if (theme.isValid())
-        cfg.warnings << QStringLiteral("theme treba da bude ime teme pod navodnicima");
+        cfg.warnings << Tr::tr("theme should be a theme name in quotes");
+
+    const QVariant language = data.value(QStringLiteral("language"));
+    if (language.typeId() == QMetaType::QString
+        && (language.toString() == QLatin1String("auto") || i18n::codes().contains(language.toString())))
+        cfg.language = language.toString();
+    else if (language.isValid())
+        cfg.warnings << Tr::tr("language: unknown language — using English (available: %1)")
+                            .arg((QStringList{QStringLiteral("auto")} + i18n::codes()).join(QStringLiteral(" | ")));
 
     QVariantMap panel;
     const QVariant rawPanel = data.value(QStringLiteral("panel"));
     if (rawPanel.typeId() == QMetaType::QVariantMap)
         panel = rawPanel.toMap();
     else if (rawPanel.isValid())
-        cfg.warnings << QStringLiteral("[panel] treba da bude sekcija — ignorišem");
+        cfg.warnings << Tr::tr("[panel] should be a section — ignoring it");
 
     cfg.panel[QStringLiteral("position")] = choice(panel, QStringLiteral("position"),
         {QStringLiteral("bottom"), QStringLiteral("top"), QStringLiteral("left"), QStringLiteral("right")},
@@ -200,7 +210,7 @@ bool Config::load(const QString &path, Config *out, QString *error)
         cfg.panel[QStringLiteral("exclusive")] = exclusive.toBool();
     } else {
         cfg.panel[QStringLiteral("exclusive")] = true;
-        cfg.warnings << QStringLiteral("panel.exclusive treba da bude true ili false");
+        cfg.warnings << Tr::tr("panel.exclusive should be true or false");
     }
 
     const QVariant superKey = panel.value(QStringLiteral("super_key"), true);
@@ -208,7 +218,7 @@ bool Config::load(const QString &path, Config *out, QString *error)
         cfg.panel[QStringLiteral("super_key")] = superKey.toBool();
     } else {
         cfg.panel[QStringLiteral("super_key")] = true;
-        cfg.warnings << QStringLiteral("panel.super_key treba da bude true ili false");
+        cfg.warnings << Tr::tr("panel.super_key should be true or false");
     }
 
     const QVariant monitors = panel.value(QStringLiteral("monitors"), QStringLiteral("all"));
@@ -231,14 +241,14 @@ bool Config::load(const QString &path, Config *out, QString *error)
             continue;
         const QVariant v = panel.value(key);
         if (!isNumber(v)) {
-            cfg.warnings << QStringLiteral("panel.%1 treba da bude broj (bez navodnika i \"px\") — "
-                                           "koristim vrednost iz teme").arg(key);
+            cfg.warnings << Tr::tr("panel.%1 should be a number (without quotes and \"px\") — "
+                                   "using the theme's value").arg(key);
             continue;
         }
         const int value = v.toInt();
         const int clamped = qBound(r.min, value, r.max);
         if (clamped != value)
-            cfg.warnings << QStringLiteral("panel.%1 = %2 je van opsega %3–%4 — koristim %5")
+            cfg.warnings << Tr::tr("panel.%1 = %2 is outside the range %3–%4 — using %5")
                                 .arg(key).arg(value).arg(r.min).arg(r.max).arg(clamped);
         cfg.panel[key] = clamped;
     }
@@ -248,7 +258,7 @@ bool Config::load(const QString &path, Config *out, QString *error)
     if (rawLayout.typeId() == QMetaType::QVariantMap)
         layout = rawLayout.toMap();
     else if (rawLayout.isValid())
-        cfg.warnings << QStringLiteral("[layout] treba da bude sekcija — koristim podrazumevani raspored");
+        cfg.warnings << Tr::tr("[layout] should be a section — using the default layout");
     const bool hasLayout = !layout.isEmpty();
     cfg.start = stringList(layout.value(QStringLiteral("start")), QStringLiteral("layout.start"),
                            hasLayout ? QStringList() : QStringList{QStringLiteral("launcher")}, &cfg.warnings);
@@ -264,10 +274,10 @@ bool Config::load(const QString &path, Config *out, QString *error)
             if (it.value().typeId() == QMetaType::QVariantMap)
                 cfg.plugins.insert(it.key(), it.value());
             else
-                cfg.warnings << QStringLiteral("plugins.%1 treba da bude sekcija — ignorišem").arg(it.key());
+                cfg.warnings << Tr::tr("plugins.%1 should be a section — ignoring it").arg(it.key());
         }
     } else if (rawPlugins.isValid()) {
-        cfg.warnings << QStringLiteral("[plugins] treba da bude sekcija — ignorišem");
+        cfg.warnings << Tr::tr("[plugins] should be a section — ignoring it");
     }
 
     *out = cfg;
@@ -292,7 +302,7 @@ void Config::ensureDefault(const QString &path)
     QFile target(path);
     if (source.open(QIODevice::ReadOnly) && target.open(QIODevice::WriteOnly)) {
         target.write(source.readAll());
-        qCInfo(lcConfig).noquote() << "Napravljen podrazumevani config:" << path;
+        qCInfo(lcConfig).noquote() << Tr::tr("Created the default config: %1").arg(path);
     }
 }
 

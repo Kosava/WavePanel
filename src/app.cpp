@@ -1,6 +1,7 @@
 #include "app.h"
 
 #include "desktopentry.h"
+#include "i18n.h"
 #include <QCoreApplication>
 #include <QProcess>
 #include "configedit.h"
@@ -57,7 +58,14 @@ App::App(const Options &options, QObject *parent) : QObject(parent), m_options(o
     connect(&m_watcher, &QFileSystemWatcher::directoryChanged, this, &App::scheduleReload);
 
     connect(qGuiApp, &QGuiApplication::screenAdded, this, [this] { QTimer::singleShot(300, this, &App::rebuildPanels); });
-    connect(qGuiApp, &QGuiApplication::screenRemoved, this, [this] { QTimer::singleShot(300, this, &App::rebuildPanels); });
+    connect(qGuiApp, &QGuiApplication::screenRemoved, this, [this] {
+        // Popup i tooltip se zatvaraju odmah; paneli se prave ponovo kad se raspored slegne.
+        for (PanelWindow *panel : std::as_const(m_panels)) {
+            panel->closePopup();
+            panel->hideTooltip();
+        }
+        QTimer::singleShot(300, this, &App::rebuildPanels);
+    });
 }
 
 App::~App()
@@ -70,15 +78,16 @@ bool App::start()
     Config::ensureDefault(m_options.configPath);
     QString error;
     if (!Config::load(m_options.configPath, &m_config, &error)) {
-        qCWarning(lcApp).noquote() << "Config" << m_options.configPath << "nije ispravan (" + error
-                                   + ") — krećem sa podrazumevanim podešavanjima";
+        qCWarning(lcApp).noquote() << tr("Config %1 is not valid (%2) — starting with default settings")
+                                          .arg(m_options.configPath, error);
         m_config = Config();
         Config::load(QStringLiteral(":/data/config.toml"), &m_config, nullptr);
         m_config.path = m_options.configPath;
     }
     for (const QString &w : std::as_const(m_config.warnings))
-        qCWarning(lcApp).noquote() << "Config:" << w;
+        qCWarning(lcApp).noquote() << tr("Config: %1").arg(w);
 
+    applyLanguage();
     setupIconTheme(m_config.panel.value(QStringLiteral("icon_theme")).toString());
     applyTheme(m_options.themeOverride.isEmpty() ? m_config.theme : m_options.themeOverride);
     rebuildPanels();
@@ -112,9 +121,32 @@ void App::updateSuperKey()
     if (!m_superKey) {
         m_superKey = platform::x11::watchSuperKey([this] { toggleMenu(); }, this);
         if (m_superKey)
-            qCInfo(lcApp) << "Super taster otvara meni (X11)";
+            qCInfo(lcApp).noquote() << tr("Super key opens the menu (X11)");
     }
 #endif
+}
+
+bool App::applyLanguage()
+{
+    const QString before = i18n::current();
+    if (i18n::apply(m_config.language) == before)
+        return false;
+    if (m_apps)
+        m_apps->rescan();       // imena programa iz .desktop fajlova su na jeziku programa
+    emit languageChanged();
+    return true;
+}
+
+QString App::language() const
+{
+    return i18n::current();
+}
+
+int App::firstDayOfWeek() const
+{
+    // Imena dana prate jezik programa, a prvi dan u nedelji navike sistema
+    // (engleski program na srpskom sistemu i dalje počinje nedelju ponedeljkom).
+    return int(QLocale::system().firstDayOfWeek());
 }
 
 bool App::applyTheme(const QString &name)
@@ -124,9 +156,9 @@ bool App::applyTheme(const QString &name)
         emit themeNameChanged();
         return true;
     }
-    qCWarning(lcApp).noquote() << "Tema:" << error;
+    qCWarning(lcApp).noquote() << tr("Theme: %1").arg(error);
     if (m_theme.name().isEmpty() && !m_theme.load(QStringLiteral("default"), &error))
-        qCCritical(lcApp).noquote() << "Ni podrazumevana tema ne može da se učita:" << error;
+        qCCritical(lcApp).noquote() << tr("Even the default theme could not be loaded: %1").arg(error);
     return false;
 }
 
@@ -164,8 +196,8 @@ void App::rebuildPanels()
             screens << screen;
     if (screens.isEmpty()) {
         if (!wanted.isEmpty())
-            qCWarning(lcApp).noquote() << "Nijedan monitor iz panel.monitors nije priključen ("
-                                       + wanted.join(QStringLiteral(", ")) + ") — koristim glavni";
+            qCWarning(lcApp).noquote() << tr("None of the monitors in panel.monitors is connected (%1) — "
+                                             "using the primary one").arg(wanted.join(QStringLiteral(", ")));
         if (QGuiApplication::primaryScreen())
             screens << QGuiApplication::primaryScreen();
     }
@@ -189,27 +221,28 @@ void App::reload()
 {
     m_reloadTimer.stop();
     m_themeVarsCache.clear();
-    qCInfo(lcApp) << "Ponovo učitavam…";
+    qCInfo(lcApp).noquote() << tr("Reloading…");
 
     Config fresh;
     QString error;
     bool layoutChanged = false;
     if (Config::load(m_options.configPath, &fresh, &error)) {
         for (const QString &w : std::as_const(fresh.warnings))
-            qCWarning(lcApp).noquote() << "Config:" << w;
+            qCWarning(lcApp).noquote() << tr("Config: %1").arg(w);
         layoutChanged = !fresh.sameLayoutAs(m_config);
         m_config = fresh;
     } else {
         // Greška u fajlu ne sme da skine panel sa ekrana: ostaje poslednji ispravan config.
-        qCWarning(lcApp).noquote() << "Config nije ispravan (" + error + ") — zadržavam prethodni";
+        qCWarning(lcApp).noquote() << tr("Config is not valid (%1) — keeping the previous one").arg(error);
     }
 
+    const bool languageChanged = applyLanguage();
     applyTheme(m_options.themeOverride.isEmpty() ? m_config.theme : m_options.themeOverride);
     // Boje i fontovi se menjaju uživo; panel se pravi ponovo samo kad se menja raspored ili mere.
     const QString plugins = pluginSignature();
     const bool pluginsChanged = plugins != m_pluginSignature;
     m_pluginSignature = plugins;
-    if (layoutChanged || pluginsChanged || geometry() != m_lastGeometry || m_panels.isEmpty())
+    if (layoutChanged || pluginsChanged || languageChanged || geometry() != m_lastGeometry || m_panels.isEmpty())
         rebuildPanels();
     watchFiles();
     updateSuperKey();
@@ -359,7 +392,7 @@ QVariantMap App::themeVars(const QString &name)
         for (const QString &key : keys)
             vars.insert(key, other.vars()->value(key));
     } else {
-        qCWarning(lcApp).noquote() << "Tema menija:" << error;
+        qCWarning(lcApp).noquote() << tr("Menu theme: %1").arg(error);
     }
     m_themeVarsCache.insert(name, vars);
     return vars;
@@ -389,7 +422,7 @@ QString App::defaultCommand(const QString &action) const
 
 void App::quit()
 {
-    qCInfo(lcApp) << "Gasim se";
+    qCInfo(lcApp).noquote() << tr("Shutting down");
     QGuiApplication::quit();
 }
 
@@ -401,6 +434,59 @@ void App::setTheme(const QString &name)
 
 // ─── za QML ─────────────────────────────────────────────────────────────────
 
+// Imena dana i meseci (%a %A %b %B %h) i AM/PM (%p) dolaze sa jezika programa, a ne iz
+// locale-a sistema: engleski panel na srpskom sistemu piše "Mon", a srpski radi i kad
+// sr_RS@latin nije generisan. Ostalo (%H, %d, %x…) radi strftime.
+static QString localizeNames(const QString &format, const std::tm &t)
+{
+    const QLocale locale = i18n::locale();
+    const int dow = t.tm_wday == 0 ? 7 : t.tm_wday;     // Qt: 1 = ponedeljak … 7 = nedelja
+    QString out;
+    for (qsizetype i = 0; i < format.size(); ++i) {
+        if (format[i] != QLatin1Char('%') || i + 1 >= format.size()) {
+            out += format[i];
+            continue;
+        }
+        // %[zastavice][širina][E|O]konverzija
+        qsizetype j = i + 1;
+        QString flags;
+        while (j < format.size() && QStringLiteral("-_0^#").contains(format[j]))
+            flags += format[j++];
+        while (j < format.size() && format[j].isDigit())
+            ++j;
+        const bool plain = j == i + 1 + flags.size() && !flags.contains(QLatin1Char('#'));
+        if (j < format.size() && (format[j] == QLatin1Char('E') || format[j] == QLatin1Char('O')))
+            ++j;
+        if (j >= format.size()) {
+            out += format.mid(i);
+            break;
+        }
+        const QChar c = format[j];
+        QString name;
+        if (plain) {
+            if (c == QLatin1Char('a'))
+                name = locale.dayName(dow, QLocale::ShortFormat);
+            else if (c == QLatin1Char('A'))
+                name = locale.dayName(dow, QLocale::LongFormat);
+            else if (c == QLatin1Char('b') || c == QLatin1Char('h'))
+                name = locale.monthName(t.tm_mon + 1, QLocale::ShortFormat);
+            else if (c == QLatin1Char('B'))
+                name = locale.monthName(t.tm_mon + 1, QLocale::LongFormat);
+            else if (c == QLatin1Char('p'))
+                name = t.tm_hour < 12 ? locale.amText() : locale.pmText();
+        }
+        if (name.isEmpty()) {
+            out += format.mid(i, j - i + 1);    // ostaje za strftime (i "%%")
+        } else {
+            if (flags.contains(QLatin1Char('^')))
+                name = name.toUpper();
+            out += name.replace(QLatin1Char('%'), QStringLiteral("%%"));
+        }
+        i = j;
+    }
+    return out;
+}
+
 QString App::strftime(const QString &format) const
 {
     if (format.isEmpty())
@@ -409,9 +495,9 @@ QString App::strftime(const QString &format) const
     std::tm local{};
     localtime_r(&now, &local);
     char buffer[256];
-    const QByteArray fmt = format.toLocal8Bit();
+    const QByteArray fmt = localizeNames(format, local).toUtf8();
     const size_t n = std::strftime(buffer, sizeof buffer, fmt.constData(), &local);
-    return QString::fromLocal8Bit(buffer, qsizetype(n));
+    return QString::fromUtf8(buffer, qsizetype(n));
 }
 
 bool App::run(const QString &command) const
@@ -557,24 +643,7 @@ QString App::env(const QString &name) const
 
 QString App::latin(const QString &text) const
 {
-    static const QHash<QChar, QString> map = {
-        {u'а', "a"}, {u'б', "b"}, {u'в', "v"}, {u'г', "g"}, {u'д', "d"}, {u'ђ', "đ"}, {u'е', "e"}, {u'ж', "ž"},
-        {u'з', "z"}, {u'и', "i"}, {u'ј', "j"}, {u'к', "k"}, {u'л', "l"}, {u'љ', "lj"}, {u'м', "m"}, {u'н', "n"},
-        {u'њ', "nj"}, {u'о', "o"}, {u'п', "p"}, {u'р', "r"}, {u'с', "s"}, {u'т', "t"}, {u'ћ', "ć"}, {u'у', "u"},
-        {u'ф', "f"}, {u'х', "h"}, {u'ц', "c"}, {u'ч', "č"}, {u'џ', "dž"}, {u'ш', "š"},
-    };
-    QString out;
-    for (const QChar ch : text) {
-        const auto it = map.constFind(ch.toLower());
-        if (it == map.constEnd()) {
-            out += ch;
-        } else if (ch.isUpper()) {
-            out += it->at(0).toUpper() + it->mid(1);    // Љ → Lj
-        } else {
-            out += *it;
-        }
-    }
-    return out;
+    return i18n::toLatin(text);
 }
 
 QUrl App::pluginUrl(const QString &name) const

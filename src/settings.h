@@ -19,6 +19,7 @@ class SettingsBackend : public QObject
     Q_PROPERTY(int themesRevision READ themesRevision NOTIFY themesChanged)
     Q_PROPERTY(QString startPage READ startPage NOTIFY pageRequested)
     Q_PROPERTY(QString version READ version CONSTANT)
+    Q_PROPERTY(QString language READ language NOTIFY languageChanged)  // trenutni jezik prozora
 
 public:
     explicit SettingsBackend(const QString &configPath, const QString &page, QObject *parent = nullptr);
@@ -53,12 +54,15 @@ public:
 
     Q_INVOKABLE void openPath(const QString &path) const;
     Q_INVOKABLE bool panelRunning() const;
+    Q_INVOKABLE QVariantList languages() const;            // [{code, name}]
+    QString language() const;
 
 signals:
     void configChanged();
     void themesChanged();
     void pageRequested();
     void failed(const QString &message);
+    void languageChanged();
 
 private:
     void load();

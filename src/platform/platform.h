@@ -4,6 +4,8 @@
 #pragma once
 
 #include <QObject>
+#include <QPointer>
+#include <QScreen>
 #include <QRect>
 #include <QStringList>
 #include <functional>
@@ -30,7 +32,8 @@ struct PanelSpec {
     int thickness = 40;
     int margin = 0;         // odmak od ivice ekrana
     int marginSide = 0;     // odmak od krajeva
-    QScreen *screen = nullptr;
+    // QPointer: kad se monitor isključi, postaje nullptr umesto da pokazuje na obrisan ekran
+    QPointer<QScreen> screen;
 
     bool vertical() const { return position == QLatin1String("left") || position == QLatin1String("right"); }
 };

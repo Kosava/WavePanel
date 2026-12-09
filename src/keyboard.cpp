@@ -19,7 +19,7 @@ Keyboard::Keyboard(QObject *parent) : QObject(parent)
         m_backend = platform::x11::createKeyboardBackend(this);
 #endif
     if (!m_backend) {
-        qCInfo(lcKeyboard) << "Raspored tastature: na ovom sistemu nije dostupan (radi na X11)";
+        qCInfo(lcKeyboard).noquote() << tr("Keyboard layout: not available on this system (works on X11)");
         return;
     }
     m_backend->changed = [this](const platform::KeyboardLayouts &state) {
@@ -101,7 +101,7 @@ QString Keyboard::configure(const QStringList &wanted)
     if (layouts.isEmpty() || !m_backend)
         return {};
     if (layouts.size() > 4)
-        return QStringLiteral("Najviše 4 rasporeda mogu da budu aktivna u isto vreme");
+        return tr("At most 4 layouts can be active at the same time");
     QStringList have = m_variants;
     while (have.size() < m_layouts.size())
         have << QString();
@@ -110,19 +110,19 @@ QString Keyboard::configure(const QStringList &wanted)
 
     const QString tool = QStandardPaths::findExecutable(QStringLiteral("setxkbmap"));
     if (tool.isEmpty())
-        return QStringLiteral("Za postavljanje rasporeda treba program setxkbmap (paket xorg-setxkbmap)");
+        return tr("Setting layouts needs the setxkbmap program (package xorg-setxkbmap)");
     QProcess process;
     process.start(tool, {QStringLiteral("-layout"), layouts.join(QLatin1Char(',')),
                          QStringLiteral("-variant"), variants.join(QLatin1Char(','))});
     if (!process.waitForFinished(3000)) {
         process.kill();
         process.waitForFinished(500);
-        return QStringLiteral("setxkbmap se nije završio na vreme");
+        return tr("setxkbmap did not finish in time");
     }
     if (process.exitStatus() != QProcess::NormalExit || process.exitCode() != 0) {
         const QString error = QString::fromLocal8Bit(process.readAllStandardError()).trimmed();
         qCWarning(lcKeyboard) << "setxkbmap:" << error;
-        return QStringLiteral("Raspored „%1“ nije prihvaćen: %2")
+        return tr("Layout “%1” was not accepted: %2")
             .arg(wanted.join(QStringLiteral(", ")), error.section(QLatin1Char('\n'), 0, 0));
     }
     m_backend->refresh();

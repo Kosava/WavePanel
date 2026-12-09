@@ -1,6 +1,7 @@
 #include "configedit.h"
 
 #include "config.h"
+#include "i18n.h"
 
 #include <QDir>
 #include <QFile>
@@ -302,7 +303,7 @@ bool update(const QString &path, const QStringList &section, const QVariantMap &
     QFile file(path);
     if (file.exists()) {
         if (!file.open(QIODevice::ReadOnly))
-            return fail(QStringLiteral("Ne mogu da pročitam %1: %2").arg(path, file.errorString()));
+            return fail(Tr::tr("Cannot read %1: %2").arg(path, file.errorString()));
         text = QString::fromUtf8(file.readAll());
         file.close();
     }
@@ -314,14 +315,14 @@ bool update(const QString &path, const QStringList &section, const QVariantMap &
     QString parseError;
     const QVariantMap data = parseToml(fresh.toUtf8(), &parseError);
     if (!parseError.isEmpty())
-        return fail(QStringLiteral("Izmena bi pokvarila fajl (%1) — ništa nije upisano").arg(parseError));
+        return fail(Tr::tr("The change would break the file (%1) — nothing was written").arg(parseError));
     const QVariantMap target = lookup(data, section).toMap();
     for (auto it = updates.begin(); it != updates.end(); ++it)
         if (QJsonValue::fromVariant(target.value(it.key())) != QJsonValue::fromVariant(it.value()))
-            return fail(QStringLiteral("Upis '%1' nije uspeo — ništa nije upisano").arg(it.key()));
+            return fail(Tr::tr("Writing '%1' failed — nothing was written").arg(it.key()));
     for (const QString &key : removeKeys)
         if (target.contains(key))
-            return fail(QStringLiteral("Brisanje '%1' nije uspelo — ništa nije upisano").arg(key));
+            return fail(Tr::tr("Removing '%1' failed — nothing was written").arg(key));
 
     // symlink (dotfiles) ostaje symlink: pišemo u fajl na koji pokazuje
     const QFileInfo info(path);
@@ -329,7 +330,7 @@ bool update(const QString &path, const QStringList &section, const QVariantMap &
     QDir().mkpath(QFileInfo(targetPath).absolutePath());
     QSaveFile save(targetPath);
     if (!save.open(QIODevice::WriteOnly) || save.write(fresh.toUtf8()) < 0 || !save.commit())
-        return fail(QStringLiteral("Ne mogu da upišem %1: %2").arg(targetPath, save.errorString()));
+        return fail(Tr::tr("Cannot write %1: %2").arg(targetPath, save.errorString()));
     return true;
 }
 

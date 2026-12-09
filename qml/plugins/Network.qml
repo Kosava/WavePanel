@@ -20,7 +20,7 @@ PluginBase {
         }
         return "network-wired-symbolic|network-transmit-receive-symbolic"
     }
-    readonly property string typeName: net.type === "wifi" ? "Wi-Fi" : net.type === "ethernet" ? "Kabl" : "Veza"
+    readonly property string typeName: net.type === "wifi" ? "Wi-Fi" : net.type === "ethernet" ? qsTr("Wired") : qsTr("Connection")
     readonly property bool showSpeed: opt("show_speed", false)
 
     onShowSpeedChanged: net.measureSpeed = showSpeed
@@ -30,7 +30,7 @@ PluginBase {
     PanelButton {
         id: button
         panel: root.panel
-        tooltip: !net.connected ? "Nema veze"
+        tooltip: !net.connected ? qsTr("Not connected")
                : root.typeName + ": " + net.name + (net.strength >= 0 ? " (" + net.strength + "%)" : "")
                  + (net.address !== "" ? "\n" + net.address : "")
         active: root.panel.popupOwner === button
@@ -74,7 +74,7 @@ PluginBase {
                 spacing: 10
                 width: 270
                 PanelText {
-                    text: frame.net.connected ? frame.net.name : "Nema veze"
+                    text: frame.net.connected ? frame.net.name : qsTr("Not connected")
                     width: parent.width
                     elide: Text.ElideRight
                     color: theme.popup_fg
@@ -88,12 +88,12 @@ PluginBase {
                     rowSpacing: 5
                     Repeater {
                         model: {
-                            var n = frame.net, rows = [["Vrsta", frame.plugin.typeName]]
-                            if (n.strength >= 0) rows.push(["Signal", n.strength + "%"])
-                            if (n.address !== "") rows.push(["Adresa", n.address])
-                            if (n.interfaceName !== "") rows.push(["Interfejs", n.interfaceName])
-                            rows.push(["Preuzimanje", n.formatSpeed(n.downSpeed)])
-                            rows.push(["Slanje", n.formatSpeed(n.upSpeed)])
+                            var n = frame.net, rows = [[qsTr("Type"), frame.plugin.typeName]]
+                            if (n.strength >= 0) rows.push([qsTr("Signal"), n.strength + "%"])
+                            if (n.address !== "") rows.push([qsTr("Address"), n.address])
+                            if (n.interfaceName !== "") rows.push([qsTr("Interface"), n.interfaceName])
+                            rows.push([qsTr("Download"), n.formatSpeed(n.downSpeed)])
+                            rows.push([qsTr("Upload"), n.formatSpeed(n.upSpeed)])
                             var flat = []
                             for (var i = 0; i < rows.length; i++) { flat.push(rows[i][0]); flat.push(rows[i][1]) }
                             return flat
@@ -119,7 +119,7 @@ PluginBase {
                     }
                 }
                 PopupButton {
-                    text: "Uredi veze…"
+                    text: qsTr("Edit connections…")
                     onClicked: { frame.popup.close(); app.run(frame.plugin.opt("editor_command", "nm-connection-editor")) }
                 }
             }

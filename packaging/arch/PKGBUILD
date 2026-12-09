@@ -1,0 +1,62 @@
+# Maintainer: Alen
+#
+# Local build from the source tree:
+#     cd packaging/arch && makepkg -si
+# The version is read from CMakeLists.txt.
+#
+# PKGBUILD is not in the project root on purpose: makepkg uses "src/" next to the PKGBUILD
+# as its work folder, and "makepkg -c" / "-C" deletes it — that would be the project's sources.
+
+pkgname=wavepanel-qt
+pkgver=0.15.0
+pkgrel=1
+pkgdesc="Modular, themeable tint2-like panel for labwc, Openbox and others (Wayland and X11) — C++/Qt6/QML"
+arch=('x86_64' 'aarch64')
+license=('GPL-3.0-or-later')
+depends=(
+    'qt6-base'
+    'qt6-declarative'
+    'qt6-svg'               # SVG ikonice
+    'qt6-wayland'
+    'layer-shell-qt'        # Wayland: wlr-layer-shell
+    'wayland'               # Wayland: spisak prozora za taskbar
+    'libxcb'                # X11: dock prozor i strut
+    'tomlplusplus'
+)
+makedepends=('cmake' 'ninja' 'qt6-tools')     # qt6-tools: lrelease za prevode
+optdepends=(
+    'libpulse: volume plugin (pactl; works with pipewire-pulse too)'
+    'wireplumber: volume plugin through wpctl, if there is no pactl'
+    'networkmanager: network name, signal strength and Wi-Fi switch'
+    'network-manager-applet: the "Edit connections…" button'
+    'pavucontrol: the "Sound settings…" button'
+    'xorg-setxkbmap: setting keyboard layouts from the keyboard plugin (X11)'
+    'libnotify: notification when the battery is almost empty'
+    'swaylock: screen locking from the menu (Wayland)'
+    'i3lock: screen locking from the menu (X11)'
+    'xdg-utils: the "Open folder" button in the theme editor'
+    'picom: transparency and rounded corners on X11 (Openbox)'
+    'inter-font: font used by most themes'
+    'ttf-jetbrains-mono: font for the Blocks theme'
+    'papirus-icon-theme: nice icons'
+)
+source=()
+sha256sums=()
+
+_root="$(realpath "$startdir/../..")"    # project root (two levels up)
+
+pkgver() {
+    grep -Po 'project\(wavepanel-qt VERSION \K[0-9.]+' "$_root/CMakeLists.txt"
+}
+
+build() {
+    # builds in $srcdir (packaging/arch/src), so the source tree stays clean
+    cmake -S "$_root" -B "$srcdir/build" -G Ninja \
+        -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_INSTALL_PREFIX=/usr
+    cmake --build "$srcdir/build"
+}
+
+package() {
+    DESTDIR="$pkgdir" cmake --install "$srcdir/build"
+}

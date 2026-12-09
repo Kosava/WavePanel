@@ -179,7 +179,7 @@ Tray::Tray(QObject *parent) : QAbstractListModel(parent), m_bus(QDBusConnection:
 {
     registerTypes();
     if (!m_bus.isConnected()) {
-        qCWarning(lcTray) << "Nema D-Bus sesije — sistemska traka ostaje prazna";
+        qCWarning(lcTray).noquote() << tr("No D-Bus session — the system tray stays empty");
         return;
     }
     m_vanish.setConnection(m_bus);
@@ -191,6 +191,40 @@ Tray::Tray(QObject *parent) : QAbstractListModel(parent), m_bus(QDBusConnection:
                 removeItem(key);
     });
 
+    // Posmatrač može da nestane (ugašen waybar…) ili da ga neko drugi preuzme: tada se
+    // traka prazni i ponovo povezuje, a programi se sami ponovo prijave novom posmatraču.
+    m_watcherOwner.setConnection(m_bus);
+    m_watcherOwner.addWatchedService(kWatcher);
+    m_watcherOwner.setWatchMode(QDBusServiceWatcher::WatchForOwnerChange);
+    connect(&m_watcherOwner, &QDBusServiceWatcher::serviceOwnerChanged, this,
+            [this](const QString &, const QString &, const QString &newOwner) { watcherOwnerChanged(newOwner); });
+    setupWatcher();
+}
+
+void Tray::watcherOwnerChanged(const QString &newOwner)
+{
+    if (m_ownWatcher || newOwner == m_bus.baseService())
+        return;     // posmatrač smo mi — ništa se ne menja
+    qCInfo(lcTray).noquote() << (newOwner.isEmpty() ? tr("System tray watcher went away — taking over")
+                                                    : tr("System tray watcher changed — reconnecting"));
+    const QStringList keys = m_items.keys();
+    for (const QString &key : keys)
+        removeItem(key);
+    if (m_hostConnected) {
+        m_bus.disconnect(kWatcher, kWatcherPath, kWatcher, QStringLiteral("StatusNotifierItemRegistered"), this,
+                         SLOT(itemRegistered(QString)));
+        m_bus.disconnect(kWatcher, kWatcherPath, kWatcher, QStringLiteral("StatusNotifierItemUnregistered"), this,
+                         SLOT(itemUnregistered(QString)));
+        m_hostConnected = false;
+    }
+    // mali predah: stari vlasnik je možda još na pola gašenja; bez posmatrača postajemo to mi
+    QTimer::singleShot(200, this, &Tray::setupWatcher);
+}
+
+void Tray::setupWatcher()
+{
+    if (m_ownWatcher || m_hostConnected)
+        return;
     // Ako u sesiji nema posmatrača (waybar, KDE…), postajemo to mi.
     if (!m_bus.interface()->isServiceRegistered(kWatcher)) {
         m_ownWatcher = new SniWatcher(this);
@@ -199,7 +233,7 @@ Tray::Tray(QObject *parent) : QAbstractListModel(parent), m_bus(QDBusConnection:
         if (m_bus.registerService(kWatcher)) {
             connect(m_ownWatcher, &SniWatcher::StatusNotifierItemRegistered, this, &Tray::itemRegistered);
             connect(m_ownWatcher, &SniWatcher::StatusNotifierItemUnregistered, this, &Tray::itemUnregistered);
-            qCInfo(lcTray) << "Sistemska traka: posmatrač (StatusNotifierWatcher) je naš";
+            qCInfo(lcTray).noquote() << tr("System tray: the watcher (StatusNotifierWatcher) is ours");
             return;
         }
         m_bus.unregisterObject(kWatcherPath);
@@ -208,11 +242,12 @@ Tray::Tray(QObject *parent) : QAbstractListModel(parent), m_bus(QDBusConnection:
     }
 
     // Tuđi posmatrač: prijavimo se kao domaćin i preuzmemo spisak.
-    qCInfo(lcTray) << "Sistemska traka: koristim postojeći StatusNotifierWatcher";
+    qCInfo(lcTray).noquote() << tr("System tray: using the existing StatusNotifierWatcher");
     m_bus.connect(kWatcher, kWatcherPath, kWatcher, QStringLiteral("StatusNotifierItemRegistered"), this,
                   SLOT(itemRegistered(QString)));
     m_bus.connect(kWatcher, kWatcherPath, kWatcher, QStringLiteral("StatusNotifierItemUnregistered"), this,
                   SLOT(itemUnregistered(QString)));
+    m_hostConnected = true;
     QDBusMessage reg = QDBusMessage::createMethodCall(kWatcher, kWatcherPath, kWatcher,
                                                       QStringLiteral("RegisterStatusNotifierHost"));
     reg << m_bus.baseService();
@@ -287,7 +322,7 @@ void Tray::refresh(const QString &key)
             return;
         const QDBusPendingReply<QVariantMap> reply = *watcher;
         if (reply.isError()) {
-            qCDebug(lcTray).noquote() << "SNI" << key << "ne odgovara:" << reply.error().message();
+            qCDebug(lcTray).noquote() << "SNI" << key << "not responding:" << reply.error().message();
             return;
         }
         const QVariantMap p = reply.value();
@@ -436,7 +471,7 @@ void Tray::call(const Item &item, const QString &method, const QVariantList &arg
         const QDBusPendingReply<> reply = *watcher;
         if (!reply.isError())
             return;
-        qCDebug(lcTray).noquote() << "SNI" << key << method << "greška:" << reply.error().name();
+        qCDebug(lcTray).noquote() << "SNI" << key << method << "error:" << reply.error().name();
         // Samo kad program zaista nema tu metodu; spor odgovor ili druga greška ne otvaraju meni.
         if (reportUnknown && (reply.error().type() == QDBusError::UnknownMethod
                               || reply.error().type() == QDBusError::UnknownInterface))
@@ -545,7 +580,7 @@ void Tray::requestMenu(const QString &key)
         watcher->deleteLater();
         const QDBusPendingReply<uint, MenuLayout> reply = *watcher;
         if (reply.isError()) {
-            qCWarning(lcTray).noquote() << "Meni za" << key << "nije dobijen:" << reply.error().message();
+            qCWarning(lcTray).noquote() << tr("Menu for %1 was not received: %2").arg(key, reply.error().message());
             return;
         }
         emit menuReady(key, menuItems(reply.argumentAt<1>()));

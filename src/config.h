@@ -24,6 +24,7 @@ QVariantMap deepMerge(QVariantMap base, const QVariantMap &over);
 struct Config {
     QString path;
     QString theme = QStringLiteral("default");
+    QString language = QStringLiteral("en");    // en | sr | auto
     QVariantMap panel;            // position, layer, monitors, width, exclusive + geometrija
     QStringList start, center, end;
     QVariantMap plugins;          // "ime" ili "ime#instanca" → tabela

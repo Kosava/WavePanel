@@ -1,5 +1,6 @@
 // Wayland: panel i popupi su wlr-layer-shell površine (LayerShellQt).
 #include "platform.h"
+#include "../i18n.h"
 
 #include <QLoggingCategory>
 #include <QMargins>
@@ -88,7 +89,7 @@ void setupPanel(QWindow *window, const PanelSpec &spec)
     window->setFlags(Qt::FramelessWindowHint | Qt::WindowDoesNotAcceptFocus);
     LSWindow *ls = LSWindow::get(window);
     if (!ls) {
-        qCWarning(lcPlatform) << "LayerShellQt nije dostupan — kompozitor ne podržava wlr-layer-shell?";
+        qCWarning(lcPlatform).noquote() << Tr::tr("LayerShellQt is not available — does the compositor support wlr-layer-shell?");
         return;
     }
     ls->setScope(QStringLiteral("wavepanel"));

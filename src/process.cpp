@@ -2,6 +2,8 @@
 
 #include <QDir>
 
+#include <memory>
+
 #include <csignal>
 #include <unistd.h>
 
@@ -31,7 +33,7 @@ Process::Process(QObject *parent) : QObject(parent)
         p->disconnect(this);
         connect(p, &QProcess::finished, p, &QObject::deleteLater);
         killGroup(p);
-        done(-1, QStringLiteral("istekao rok od %1 s").arg(m_timeout));
+        done(-1, tr("timed out after %1 s").arg(m_timeout));
         emit runningChanged();
     });
 }
@@ -110,14 +112,29 @@ void Process::run()
     m_proc->setProgram(QStringLiteral("sh"));
     m_proc->setArguments({QStringLiteral("-c"), m_command});
     m_proc->setChildProcessModifier([] { ::setpgid(0, 0); });
-    connect(m_proc, &QProcess::finished, this, [this](int code, QProcess::ExitStatus status) {
+    // Izlaz se čita čim stigne i zadržava se samo početak: komanda koja stalno piše (a nema
+    // rok) inače bi punila memoriju sve dok ne završi.
+    auto out = std::make_shared<QByteArray>(), err = std::make_shared<QByteArray>();
+    auto keep = [](QByteArray &buffer, const QByteArray &chunk) {
+        if (buffer.size() < kMaxOutput)
+            buffer += chunk.left(kMaxOutput - buffer.size());
+    };
+    connect(m_proc, &QProcess::readyReadStandardOutput, this, [p = m_proc, out, keep] {
+        keep(*out, p->readAllStandardOutput());
+    });
+    connect(m_proc, &QProcess::readyReadStandardError, this, [p = m_proc, err, keep] {
+        keep(*err, p->readAllStandardError());
+    });
+    connect(m_proc, &QProcess::finished, this, [this, out, err, keep](int code, QProcess::ExitStatus status) {
         QProcess *p = m_proc;
         m_proc = nullptr;
         m_kill.stop();
-        m_output = QString::fromUtf8(p->readAllStandardOutput().left(kMaxOutput));
-        const QString err = QString::fromUtf8(p->readAllStandardError().left(kMaxOutput)).trimmed();
+        keep(*out, p->readAllStandardOutput());
+        keep(*err, p->readAllStandardError());
+        m_output = QString::fromUtf8(*out);
+        const QString errText = QString::fromUtf8(*err).trimmed();
         p->deleteLater();
-        done(status == QProcess::CrashExit ? -1 : code, err);
+        done(status == QProcess::CrashExit ? -1 : code, errText);
         emit runningChanged();
     });
     connect(m_proc, &QProcess::errorOccurred, this, [this](QProcess::ProcessError e) {

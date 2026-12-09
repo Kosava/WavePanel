@@ -3,7 +3,9 @@
 
 #include "platform/platform.h"
 
+#include <QPointer>
 #include <QQmlComponent>
+#include <QTimer>
 #include <QQuickItem>
 #include <QQuickView>
 #include <QVariantMap>
@@ -61,6 +63,7 @@ signals:
 
 private:
     void syncSize();
+    void screenGeometryChanged();
 
     App *m_app;
     platform::PanelSpec m_spec;
@@ -69,6 +72,10 @@ private:
     PopupWindow *m_tooltip = nullptr;
     PopupWindow *m_popup = nullptr;
     QQmlComponent *m_tooltipComponent = nullptr;
+    QPointer<QQuickItem> m_tooltipItem;             // dugme čiji je tooltip prikazan
+    QMetaObject::Connection m_tooltipItemGone;      // to dugme nestaje → sakrij tooltip
+    QTimer m_screenTimer;                           // promena rezolucije stiže u više koraka
+    QRect m_screenGeometry, m_virtualGeometry;      // mere ekrana za koje je panel postavljen
 };
 
 }  // namespace wp

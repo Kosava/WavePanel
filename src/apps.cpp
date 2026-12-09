@@ -1,6 +1,7 @@
 #include "apps.h"
 
 #include "desktopentry.h"
+#include "i18n.h"
 #include "state.h"
 
 #include <QDir>
@@ -27,17 +28,17 @@ struct Category { const char *id; const char *name; const char *icon; QList<cons
 const QList<Category> &categoryTable()
 {
     static const QList<Category> table = {
-        {"internet", "Internet", "applications-internet|web-browser", {"Network", "WebBrowser", "Email"}},
-        {"multimedia", "Multimedija", "applications-multimedia", {"AudioVideo", "Audio", "Video", "Player"}},
-        {"graphics", "Grafika", "applications-graphics", {"Graphics"}},
-        {"office", "Kancelarija", "applications-office", {"Office"}},
-        {"development", "Razvoj", "applications-development", {"Development"}},
-        {"games", "Igre", "applications-games", {"Game"}},
-        {"education", "Edukacija", "applications-science|applications-education", {"Education", "Science"}},
-        {"settings", "Podešavanja", "preferences-system|preferences-desktop", {"Settings", "DesktopSettings"}},
-        {"system", "Sistem", "applications-system", {"System"}},
-        {"utility", "Pribor", "applications-utilities|applications-accessories", {"Utility", "Accessibility"}},
-        {"other", "Ostalo", "applications-other", {}},
+        {"internet", QT_TRANSLATE_NOOP("wavepanel", "Internet"), "applications-internet|web-browser", {"Network", "WebBrowser", "Email"}},
+        {"multimedia", QT_TRANSLATE_NOOP("wavepanel", "Multimedia"), "applications-multimedia", {"AudioVideo", "Audio", "Video", "Player"}},
+        {"graphics", QT_TRANSLATE_NOOP("wavepanel", "Graphics"), "applications-graphics", {"Graphics"}},
+        {"office", QT_TRANSLATE_NOOP("wavepanel", "Office"), "applications-office", {"Office"}},
+        {"development", QT_TRANSLATE_NOOP("wavepanel", "Development"), "applications-development", {"Development"}},
+        {"games", QT_TRANSLATE_NOOP("wavepanel", "Games"), "applications-games", {"Game"}},
+        {"education", QT_TRANSLATE_NOOP("wavepanel", "Education"), "applications-science|applications-education", {"Education", "Science"}},
+        {"settings", QT_TRANSLATE_NOOP("wavepanel", "Settings"), "preferences-system|preferences-desktop", {"Settings", "DesktopSettings"}},
+        {"system", QT_TRANSLATE_NOOP("wavepanel", "System"), "applications-system", {"System"}},
+        {"utility", QT_TRANSLATE_NOOP("wavepanel", "Accessories"), "applications-utilities|applications-accessories", {"Utility", "Accessibility"}},
+        {"other", QT_TRANSLATE_NOOP("wavepanel", "Other"), "applications-other", {}},
     };
     return table;
 }
@@ -82,8 +83,7 @@ AppCatalog::AppCatalog(QObject *parent) : QObject(parent)
 
 void AppCatalog::scan()
 {
-    const QString locale = QLocale().name();
-    const QString lang = locale.section(QLatin1Char('_'), 0, 0);
+    const QStringList suffixes = i18n::desktopSuffixes();
     const QStringList desktops = qEnvironmentVariable("XDG_CURRENT_DESKTOP").split(QLatin1Char(':'), Qt::SkipEmptyParts);
     const QStringList dirs = QStandardPaths::standardLocations(QStandardPaths::ApplicationsLocation);
 
@@ -135,10 +135,10 @@ void AppCatalog::scan()
                 || listed(QStringLiteral("NotShowIn")))
                 continue;
             auto localized = [&](const QString &key) {
-                for (const QString &suffix : QStringList{locale, lang, lang + QStringLiteral("@latin")}) {
+                for (const QString &suffix : suffixes) {
                     const QString v = keys.value(QStringLiteral("%1[%2]").arg(key, suffix));
                     if (!v.isEmpty())
-                        return v;
+                        return i18n::desktopText(v);
                 }
                 return keys.value(key);
             };
@@ -182,7 +182,13 @@ void AppCatalog::scan()
     });
     m_apps = apps;
     ++m_revision;
-    qCDebug(lcApps) << "Meni:" << m_apps.size() << "programa";
+    qCDebug(lcApps) << "Menu:" << m_apps.size() << "applications";
+}
+
+void AppCatalog::rescan()
+{
+    scan();
+    emit changed();
 }
 
 QVariantMap AppCatalog::toMap(const App &app)
@@ -204,15 +210,15 @@ QVariantList AppCatalog::categories() const
                            {QStringLiteral("icon"), icon}, {QStringLiteral("count"), count}};
     };
     QVariantList out;
-    out << item(QStringLiteral("all"), QStringLiteral("Svi programi"),
+    out << item(QStringLiteral("all"), Tr::tr("All applications"),
                 QStringLiteral("applications-all|view-app-grid|applications-other"), count());
     if (anyLaunched)
-        out << item(QStringLiteral("frequent"), QStringLiteral("Često korišćeno"),
+        out << item(QStringLiteral("frequent"), Tr::tr("Frequently used"),
                     QStringLiteral("starred|emblem-favorite|bookmarks"), 0);
     for (const Category &c : categoryTable()) {
         const QString id = QString::fromLatin1(c.id);
         if (counts.value(id) > 0)
-            out << item(id, QString::fromUtf8(c.name), QString::fromLatin1(c.icon), counts.value(id));
+            out << item(id, Tr::tr(c.name), QString::fromLatin1(c.icon), counts.value(id));
     }
     return out;
 }

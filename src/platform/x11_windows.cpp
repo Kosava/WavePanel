@@ -55,6 +55,7 @@ private:
     xcb_window_t m_root = 0;
     bool m_available = false;
     QHash<QByteArray, xcb_atom_t> m_atoms;
+    QHash<QByteArray, QString> m_appIds;        // WM_CLASS → ime programa
     QHash<xcb_window_t, WindowInfo> m_shown;     // prozori koji su objavljeni taskbaru
     QList<xcb_window_t> m_clients;               // svi iz _NET_CLIENT_LIST (pratimo im svojstva)
     xcb_window_t m_active = 0;
@@ -132,12 +133,22 @@ bool Backend::read(xcb_window_t w, WindowInfo *info)
         title.replace("\x1b%G", "").replace("\x1b%@", "");
     }
     info->title = QString::fromUtf8(title);
-    // WM_CLASS = "instanca\0Klasa\0"; obično klasa odgovara .desktop fajlu, ponekad instanca
-    const QList<QByteArray> cls = bytes(w, XCB_ATOM_WM_CLASS).split('\0');
-    const QString instance = QString::fromUtf8(cls.value(0));
-    const QString klass = QString::fromUtf8(cls.value(1));
-    info->appId = klass.isEmpty() || (!findDesktopEntry(klass).valid && findDesktopEntry(instance).valid)
-        ? instance : klass;
+    // WM_CLASS = "instanca\0Klasa\0"; obično klasa odgovara .desktop fajlu, ponekad instanca.
+    // Odluka se pamti po WM_CLASS: traženje .desktop fajla čita folder sa programima, a naslov
+    // nekih prozora (terminal, plejer) menja se više puta u sekundi.
+    const QByteArray rawClass = bytes(w, XCB_ATOM_WM_CLASS);
+    auto known = m_appIds.constFind(rawClass);
+    if (known == m_appIds.constEnd()) {
+        const QList<QByteArray> cls = rawClass.split('\0');
+        const QString instance = QString::fromUtf8(cls.value(0));
+        const QString klass = QString::fromUtf8(cls.value(1));
+        const QString appId = klass.isEmpty() || (!findDesktopEntry(klass).valid && findDesktopEntry(instance).valid)
+            ? instance : klass;
+        if (m_appIds.size() > 512)
+            m_appIds.clear();
+        known = m_appIds.insert(rawClass, appId);
+    }
+    info->appId = *known;
     info->minimized = state.contains(atom("_NET_WM_STATE_HIDDEN"));
     info->maximized = state.contains(atom("_NET_WM_STATE_MAXIMIZED_VERT"))
         && state.contains(atom("_NET_WM_STATE_MAXIMIZED_HORZ"));

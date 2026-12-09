@@ -37,11 +37,11 @@ PopupFrame {
         interval: 450
         onTriggered: {
             var asked = frame.query
-            frame.message = "Tražim…"
+            frame.message = qsTr("Searching…")
             frame.plugin.geocode(asked.trim(), function(list, err) {
                 if (asked !== frame.query) return
                 frame.results = list
-                frame.message = list.length > 0 ? "" : (err || "Nema takvog mesta")
+                frame.message = list.length > 0 ? "" : (err || qsTr("No such place"))
             })
         }
     }
@@ -65,7 +65,7 @@ PopupFrame {
         var d = forecast.daily
         for (var i = 0; i < d.time.length; i++) {
             var date = new Date(d.time[i] + "T12:00:00")
-            var name = i === 0 ? "Danas" : Qt.locale().dayName(date.getDay(), Locale.LongFormat)
+            var name = i === 0 ? qsTr("Today") : Qt.locale().dayName(date.getDay(), Locale.LongFormat)
             out.push({ name: name.charAt(0).toUpperCase() + name.slice(1), code: d.weather_code[i],
                        max: d.temperature_2m_max[i], min: d.temperature_2m_min[i],
                        rain: d.precipitation_probability_max ? d.precipitation_probability_max[i] : 0 })
@@ -85,7 +85,7 @@ PopupFrame {
                 anchors.verticalCenter: parent.verticalCenter
                 width: parent.width - change.width - 8
                 elide: Text.ElideRight
-                text: frame.searching ? "Promena mesta" : (frame.plugin.place ? frame.plugin.place.name : frame.plugin.city)
+                text: frame.searching ? qsTr("Choose a place") : (frame.plugin.place ? frame.plugin.place.name : frame.plugin.city)
                 color: theme.popup_fg
                 font.pixelSize: theme.font_size + 3
                 font.weight: Font.DemiBold
@@ -94,7 +94,7 @@ PopupFrame {
                 id: change
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
-                text: frame.searching ? "Nazad" : "Promeni mesto"
+                text: frame.searching ? qsTr("Back") : qsTr("Change place")
                 onClicked: { frame.searching = !frame.searching; frame.query = ""; frame.results = [] }
             }
         }
@@ -121,7 +121,7 @@ PopupFrame {
                     x: 12
                     anchors.verticalCenter: parent.verticalCenter
                     visible: frame.query === ""
-                    text: "Upiši ime mesta…"
+                    text: qsTr("Type a place name…")
                     color: theme.fg_dim
                 }
                 Rectangle {
@@ -157,7 +157,7 @@ PopupFrame {
             visible: !frame.searching && frame.forecast === null
             width: parent.width
             wrapMode: Text.Wrap
-            text: frame.plugin.error !== "" ? frame.plugin.error : "Učitavam prognozu…"
+            text: frame.plugin.error !== "" ? frame.plugin.error : qsTr("Loading the forecast…")
             color: theme.fg_dim
         }
         Row {
@@ -180,9 +180,9 @@ PopupFrame {
             spacing: 18
             Repeater {
                 model: !frame.forecast ? [] : [
-                    ["Oseća se", frame.plugin.temp(frame.forecast.current.apparent_temperature)],
-                    ["Vlažnost", Math.round(frame.forecast.current.relative_humidity_2m) + "%"],
-                    ["Vetar", Math.round(frame.forecast.current.wind_speed_10m) + " km/h"]]
+                    [qsTr("Feels like"), frame.plugin.temp(frame.forecast.current.apparent_temperature)],
+                    [qsTr("Humidity"), Math.round(frame.forecast.current.relative_humidity_2m) + "%"],
+                    [qsTr("Wind"), Math.round(frame.forecast.current.wind_speed_10m) + " km/h"]]
                 Column {
                     required property var modelData
                     PanelText { text: modelData[0]; color: theme.fg_dim; font.pixelSize: theme.font_size - 2 }
@@ -244,7 +244,7 @@ PopupFrame {
         }
         PanelText {
             visible: !frame.searching && frame.forecast !== null && frame.plugin.error !== ""
-            text: "Poslednje osvežavanje nije uspelo: " + frame.plugin.error
+            text: qsTr("The last refresh failed: %1").arg(frame.plugin.error)
             width: parent.width
             wrapMode: Text.Wrap
             color: theme.error

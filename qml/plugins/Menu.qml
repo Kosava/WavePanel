@@ -45,7 +45,7 @@ PluginBase {
     PanelButton {
         id: button
         panel: root.panel
-        tooltip: "Programi"
+        tooltip: qsTr("Applications")
         active: root.panel.popupOwner === button
         onClicked: root.toggle()
 

@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=WavePanel Settings
+Name[sr]=Подешавања WavePanel-а
+Name[sr@latin]=Podešavanja WavePanel-a
+Comment=Panel layout, plugins and themes
+Comment[sr]=Распоред панела, плугини и теме
+Comment[sr@latin]=Raspored panela, plugini i teme
+Exec=wavepanel-qt --settings
+Icon=preferences-desktop
+Terminal=false
+Categories=Settings;DesktopSettings;
+StartupNotify=true
+StartupWMClass=wavepanel-qt-settings

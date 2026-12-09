@@ -184,7 +184,7 @@ Rectangle {
             Column {
                 anchors.verticalCenter: parent.verticalCenter
                 MText {
-                    text: menu.confirming !== "" ? "Klikni još jednom za potvrdu" : header.user.name
+                    text: menu.confirming !== "" ? qsTr("Click again to confirm") : header.user.name
                     color: menu.confirming !== "" ? menu.mt.error : menu.mt.popup_fg
                     font.weight: Font.DemiBold
                 }
@@ -213,9 +213,9 @@ Rectangle {
                     id: powerButton
                     required property string modelData
                     readonly property var info: ({
-                        lock: ["system-lock-screen", "Zaključaj"], logout: ["system-log-out", "Odjavi se"],
-                        suspend: ["system-suspend", "Uspavaj"], reboot: ["system-reboot", "Restartuj"],
-                        poweroff: ["system-shutdown", "Ugasi"] })[modelData] || ["application-exit", modelData]
+                        lock: ["system-lock-screen", qsTr("Lock")], logout: ["system-log-out", qsTr("Log out")],
+                        suspend: ["system-suspend", qsTr("Suspend")], reboot: ["system-reboot", qsTr("Reboot")],
+                        poweroff: ["system-shutdown", qsTr("Power off")] })[modelData] || ["application-exit", modelData]
                     readonly property bool armed: menu.confirming === modelData
                     width: 38; height: 38
                     radius: menu.mt.item_radius
@@ -298,7 +298,7 @@ Rectangle {
                 x: 38
                 anchors.verticalCenter: parent.verticalCenter
                 visible: menu.query === ""
-                text: "Pretraži programe…"
+                text: qsTr("Search applications…")
                 color: menu.mt.fg_dim
             }
             Rectangle {     // kursor
@@ -467,7 +467,7 @@ Rectangle {
             MText {
                 anchors.centerIn: parent
                 visible: menu.results.length === 0
-                text: menu.query !== "" ? "Nema programa za „" + menu.query + "“" : "Nema programa"
+                text: menu.query !== "" ? qsTr("No applications for “%1”").arg(menu.query) : qsTr("No applications")
                 color: menu.mt.fg_dim
             }
         }
@@ -490,7 +490,7 @@ Rectangle {
         Rectangle { anchors.fill: parent; anchors.margins: 3; radius: Math.max(0, menu.mt.item_radius - 2)
                     color: contextMouse.containsMouse ? menu.mt.hover : "transparent" }
         MText { id: contextLabel; anchors.centerIn: parent
-                text: context.pinned ? "Ukloni iz quick launch-a" : "Dodaj u quick launch" }
+                text: context.pinned ? qsTr("Remove from quick launch") : qsTr("Add to quick launch") }
         MouseArea {
             id: contextMouse
             anchors.fill: parent

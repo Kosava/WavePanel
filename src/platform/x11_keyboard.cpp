@@ -3,6 +3,7 @@
 // Spisak rasporeda piše u svojstvu _XKB_RULES_NAMES na korenskom prozoru (tu ga ostavlja
 // setxkbmap), a aktivni raspored je XKB "grupa". Promena grupe važi za ceo ekran.
 #include "platform.h"
+#include "../i18n.h"
 
 #include <QLoggingCategory>
 #include <QSocketNotifier>
@@ -28,12 +29,12 @@ public:
     {
         m_c = xcb_connect(nullptr, nullptr);
         if (!m_c || xcb_connection_has_error(m_c)) {
-            qCWarning(lcPlatform) << "Tastatura: ne mogu da otvorim vezu ka X serveru";
+            qCWarning(lcPlatform).noquote() << Tr::tr("Keyboard: cannot open a connection to the X server");
             return;
         }
         const xcb_query_extension_reply_t *ext = xcb_get_extension_data(m_c, &xcb_xkb_id);
         if (!ext || !ext->present) {
-            qCWarning(lcPlatform) << "Tastatura: X server nema XKB";
+            qCWarning(lcPlatform).noquote() << Tr::tr("Keyboard: the X server has no XKB");
             return;
         }
         m_firstEvent = ext->first_event;
@@ -42,7 +43,7 @@ public:
         const bool supported = use && use->supported;
         free(use);
         if (!supported) {
-            qCWarning(lcPlatform) << "Tastatura: XKB verzija nije podržana";
+            qCWarning(lcPlatform).noquote() << Tr::tr("Keyboard: XKB version is not supported");
             return;
         }
 

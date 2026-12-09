@@ -24,7 +24,7 @@ PluginBase {
     PanelButton {
         id: button
         panel: root.panel
-        tooltip: (vol.muted ? "Zvuk je utišan" : "Jačina: " + vol.volume + "%") + (vol.device !== "" ? "\n" + vol.device : "")
+        tooltip: (vol.muted ? qsTr("Muted") : qsTr("Volume: %1%").arg(vol.volume)) + (vol.device !== "" ? "\n" + vol.device : "")
         active: root.panel.popupOwner === button
         onClicked: root.panel.togglePopup(popup, button, { plugin: root })
         onMiddleClicked: vol.toggleMute()
@@ -56,7 +56,7 @@ PluginBase {
             Column {
                 spacing: 12
                 width: 280
-                PanelText { text: "Zvuk"; color: theme.popup_fg; font.pixelSize: theme.font_size + 2; font.weight: Font.DemiBold }
+                PanelText { text: qsTr("Sound"); color: theme.popup_fg; font.pixelSize: theme.font_size + 2; font.weight: Font.DemiBold }
                 PanelText {
                     visible: text !== ""
                     width: parent.width
@@ -94,7 +94,7 @@ PluginBase {
                     }
                 }
                 PopupButton {
-                    text: "Podešavanja zvuka…"
+                    text: qsTr("Sound settings…")
                     onClicked: { frame.popup.close(); app.run(frame.plugin.opt("mixer_command", "pavucontrol")) }
                 }
             }

@@ -20,7 +20,7 @@ PluginBase {
                 if (e.id !== undefined)
                     out.push({ icon: e.icon, tooltip: e.name, id: it, command: "", index: i })
                 else
-                    console.info("Launcher: '" + it + "' nije instaliran — preskačem")
+                    console.info(qsTr("Launcher: '%1' is not installed — skipping it").arg(it))
             } else if (it && it.command) {
                 out.push({ icon: it.icon || "application-x-executable", tooltip: it.tooltip || it.command,
                            id: "", command: it.command, index: i })
@@ -75,10 +75,10 @@ PluginBase {
             MenuList {
                 popup: frame.popup
                 items: [
-                    { text: "Pomeri levo", enabled: frame.entry.index > 0, run: function() { app.launcherMove(frame.entry.index, -1) } },
-                    { text: "Pomeri desno", enabled: frame.entry.index < frame.count - 1, run: function() { app.launcherMove(frame.entry.index, 1) } },
+                    { text: qsTr("Move left"), enabled: frame.entry.index > 0, run: function() { app.launcherMove(frame.entry.index, -1) } },
+                    { text: qsTr("Move right"), enabled: frame.entry.index < frame.count - 1, run: function() { app.launcherMove(frame.entry.index, 1) } },
                     { separator: true },
-                    { text: "Ukloni iz quick launch-a", danger: true, run: function() { app.launcherRemove(frame.entry.index) } }
+                    { text: qsTr("Remove from quick launch"), danger: true, run: function() { app.launcherRemove(frame.entry.index) } }
                 ]
             }
         }

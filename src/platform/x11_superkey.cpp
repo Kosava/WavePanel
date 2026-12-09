@@ -5,6 +5,7 @@
 // hvata i ne presreće: Openbox i dalje dobija Super+D i ostale svoje prečice. Meni se otvara
 // samo ako je Super pritisnut i pušten sam, bez drugog tastera ili klika između.
 #include "platform.h"
+#include "../i18n.h"
 
 #include <QElapsedTimer>
 #include <QLoggingCategory>
@@ -34,12 +35,12 @@ public:
     {
         m_c = xcb_connect(nullptr, nullptr);
         if (!m_c || xcb_connection_has_error(m_c)) {
-            qCWarning(lcPlatform) << "Super taster: ne mogu da otvorim vezu ka X serveru";
+            qCWarning(lcPlatform).noquote() << Tr::tr("Super key: cannot open a connection to the X server");
             return;
         }
         const xcb_query_extension_reply_t *ext = xcb_get_extension_data(m_c, &xcb_input_id);
         if (!ext || !ext->present) {
-            qCWarning(lcPlatform) << "Super taster: X server nema XInput2";
+            qCWarning(lcPlatform).noquote() << Tr::tr("Super key: the X server has no XInput2");
             return;
         }
         m_opcode = ext->major_opcode;
@@ -50,7 +51,7 @@ public:
         const xcb_window_t root = xcb_setup_roots_iterator(setup).data->root;
         findSuperKeycodes(setup);
         if (m_super.isEmpty()) {
-            qCWarning(lcPlatform) << "Super taster: na tastaturi nema Super_L/Super_R";
+            qCWarning(lcPlatform).noquote() << Tr::tr("Super key: the keyboard has no Super_L/Super_R");
             return;
         }
 

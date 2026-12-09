@@ -67,11 +67,11 @@ Item {
             MenuList {
                 popup: frame.popup
                 items: [
-                    { text: "Podešavanja panela…", run: function() { app.openSettings("panel") } },
-                    { text: "Raspored i plugini…", run: function() { app.openSettings("layout") } },
-                    { text: "Teme…", run: function() { app.openSettings("themes") } },
+                    { text: qsTr("Panel settings…"), run: function() { app.openSettings("panel") } },
+                    { text: qsTr("Layout and plugins…"), run: function() { app.openSettings("layout") } },
+                    { text: qsTr("Themes…"), run: function() { app.openSettings("themes") } },
                     { separator: true },
-                    { text: "Ponovo učitaj", run: function() { app.reload() } }
+                    { text: qsTr("Reload"), run: function() { app.reload() } }
                 ]
             }
         }

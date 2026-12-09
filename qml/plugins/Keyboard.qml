@@ -37,8 +37,8 @@ PluginBase {
         panel: root.panel
         active: root.panel.popupOwner === button
         tooltip: root.problem !== "" ? root.problem
-               : "Raspored tastature: " + (kb.names[kb.current] || "")
-                 + (kb.layouts.length > 1 ? "\nKlik ili točkić: sledeći raspored" : "")
+               : qsTr("Keyboard layout: %1").arg(kb.names[kb.current] || "")
+                 + (kb.layouts.length > 1 ? "\n" + qsTr("Click or scroll: next layout") : "")
         onClicked: kb.step(1)
         onScrolled: function(direction) { kb.step(direction) }
         onRightClicked: root.panel.togglePopup(menu, button, {})
@@ -74,7 +74,7 @@ PluginBase {
                         out.push({ text: root.label(i) + "  —  " + kb.names[i], toggle: "radio",
                                    checked: i === kb.current, index: i })
                     out.push({ separator: true })
-                    out.push({ text: "Podešavanja…", index: -1 })
+                    out.push({ text: qsTr("Settings…"), index: -1 })
                     return out
                 }
                 onTriggered: function(item) {

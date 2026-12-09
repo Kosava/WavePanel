@@ -44,6 +44,8 @@ class App : public QObject
     Q_PROPERTY(QObject *network READ network CONSTANT)
     Q_PROPERTY(QObject *battery READ battery CONSTANT)
     Q_PROPERTY(QObject *keyboard READ keyboard CONSTANT)
+    Q_PROPERTY(QString language READ language NOTIFY languageChanged)   // en | sr — jezik programa
+    Q_PROPERTY(int firstDayOfWeek READ firstDayOfWeek CONSTANT)       // 1 = ponedeljak … 7 = nedelja (sistem)
 
 public:
     explicit App(const Options &options, QObject *parent = nullptr);
@@ -60,6 +62,8 @@ public:
     QObject *network();
     QObject *battery();
     QObject *keyboard();
+    QString language() const;
+    int firstDayOfWeek() const;
 
     // ─── za QML ───
     Q_INVOKABLE QString strftime(const QString &format) const;     // isti format kao u Python verziji
@@ -101,6 +105,7 @@ public slots:
 
 signals:
     void themeNameChanged();
+    void languageChanged();
     // Meni plugin na ekranu `screen` treba da otvori/zatvori meni (Super taster, --toggle-menu).
     void menuToggleRequested(const QString &screen);
 
@@ -111,6 +116,7 @@ private:
     void rebuildPanels();
     void updateSuperKey();
     bool applyTheme(const QString &name);
+    bool applyLanguage();       // true = jezik se promenio
     QVariantMap geometry() const;
 
     Options m_options;

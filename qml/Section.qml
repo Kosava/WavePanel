@@ -76,7 +76,7 @@ Item {
                     panel: section.panel
                 })
                 onStatusChanged: if (status === Loader.Error)
-                    console.warn("Plugin '" + modelData.instance + "' nije mogao da se učita (" + modelData.url + ")")
+                    console.warn(qsTr("Plugin '%1' could not be loaded (%2)").arg(modelData.instance).arg(modelData.url))
             }
         }
     }

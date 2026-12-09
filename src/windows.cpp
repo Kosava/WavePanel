@@ -62,8 +62,9 @@ WindowModel::WindowModel(QObject *parent) : QAbstractListModel(parent)
     });
     m_backend->start();
     if (!m_backend->available())
-        qCWarning(lcWindows) << "Spisak prozora nije dostupan (kompozitor bez wlr-foreign-toplevel-management "
-                                "ili menadžer prozora bez EWMH) — taskbar ostaje prazan";
+        qCWarning(lcWindows).noquote() << tr("The window list is not available (compositor without "
+                                             "wlr-foreign-toplevel-management or window manager without EWMH) — "
+                                             "the taskbar stays empty");
 }
 
 int WindowModel::rowOf(quint64 id) const

@@ -1,5 +1,7 @@
 #include "theme.h"
 
+#include "i18n.h"
+
 #include "config.h"
 
 #include <QColor>
@@ -99,7 +101,7 @@ bool Theme::load(const QString &name, QString *error, bool quiet)
     const QString dir = findDir(name);
     if (dir.isEmpty()) {
         if (error)
-            *error = QStringLiteral("tema '%1' ne postoji").arg(name);
+            *error = Tr::tr("theme '%1' does not exist").arg(name);
         return false;
     }
     QString err;
@@ -123,8 +125,8 @@ bool Theme::load(const QString &name, QString *error, bool quiet)
         if (ident.match(it.key()).hasMatch())
             m_vars.insert(it.key(), it.value());
         else
-            qCWarning(lcTheme).noquote() << "Tema" << name << ": ime promenljive" << it.key()
-                                         << "nije ispravno (mala slova, cifre, _)";
+            qCWarning(lcTheme).noquote() << Tr::tr("Theme %1: variable name %2 is not valid (lowercase letters, "
+                                                   "digits, _)").arg(name, it.key());
     }
     // [plugin.<ime>] — izgled pojedinačnog plugina (bg, fg, radius, bold…)
     m_vars.insert(QStringLiteral("plugins"),
@@ -137,7 +139,7 @@ bool Theme::load(const QString &name, QString *error, bool quiet)
     m_title = meta.value(QStringLiteral("name"), name).toString();
     m_dir = dir;
     if (!quiet)
-        qCInfo(lcTheme).noquote() << "Primenjena tema:" << m_title << "(" + dir + ")";
+        qCInfo(lcTheme).noquote() << Tr::tr("Applied theme: %1 (%2)").arg(m_title, dir);
     return true;
 }
 
